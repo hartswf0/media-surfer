@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRECRIME APPARATUS - TILTH PROTOCOL</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Courier New',monospace;background:#000;color:#4dd2ff;overflow:hidden;perspective:1200px;}
+#apparatus{position:fixed;width:100vw;height:100vh;transform-style:preserve-3d;}
+.precog-tank{position:fixed;top:20px;width:280px;background:rgba(0,40,60,0.95);border:2px solid rgba(77,210,255,0.6);border-radius:10px;padding:15px;z-index:2000;}
+.precog-tank.agatha{left:20px;border-color:#ff6b35;}
+.precog-tank.arthur{left:320px;border-color:#4dd2ff;}
+.precog-tank.dashiell{left:620px;border-color:#00ff88;}
+.tank-header{font-size:0.9rem;font-weight:bold;margin-bottom:10px;text-transform:uppercase;}
+.neural-bar{height:20px;background:rgba(0,0,0,0.5);border-radius:4px;margin:8px 0;position:relative;overflow:hidden;}
+.neural-fill{height:100%;background:linear-gradient(90deg,#4dd2ff,#00ff88);transition:width 0.3s;box-shadow:0 0 10px rgba(77,210,255,0.8);}
+.extraction-status{font-size:0.7rem;color:#8fdbff;margin:5px 0;}
+.vision-preview{width:100%;height:80px;background:#000;border-radius:4px;margin-top:10px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.3s;}
+.vision-preview:hover{border:2px solid #4dd2ff;box-shadow:0 0 15px rgba(77,210,255,0.6);transform:scale(1.05);}
+.vision-preview video{width:100%;height:100%;object-fit:cover;opacity:0.6;filter:blur(2px) hue-rotate(180deg);transition:all 0.3s;}
+.vision-preview:hover video{opacity:0.8;filter:blur(1px) hue-rotate(180deg);}
+.vision-label{position:absolute;top:5px;left:5px;font-size:0.6rem;background:rgba(0,0,0,0.8);padding:2px 6px;border-radius:3px;}
+#majority-report{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:700px;background:rgba(0,20,40,0.98);border:3px solid #ff6b35;border-radius:15px;padding:30px;z-index:5000;box-shadow:0 0 80px rgba(255,107,53,1);transition:transform 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);}
+#majority-report.active{transform:translate(-50%,-50%) scale(1);}
+.report-header{font-size:2rem;color:#ff6b35;text-align:center;margin-bottom:20px;text-transform:uppercase;letter-spacing:4px;text-shadow:0 0 20px rgba(255,107,53,0.8);}
+.consensus-box{background:rgba(255,107,53,0.2);border:2px solid #ff6b35;border-radius:8px;padding:20px;margin:15px 0;}
+.perpetrator{font-size:1.5rem;color:#ff0055;font-weight:bold;margin:15px 0;text-align:center;}
+.countdown{font-size:1.2rem;color:#00ff88;text-align:center;margin:20px 0;}
+.action-required{background:rgba(255,0,85,0.3);border:2px solid #ff0055;border-radius:8px;padding:15px;margin-top:20px;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(255,0,85,0.6);}50%{box-shadow:0 0 40px rgba(255,0,85,1);}}
+.btn{background:rgba(77,210,255,0.3);border:2px solid #4dd2ff;color:#4dd2ff;padding:12px 30px;margin:10px;border-radius:6px;cursor:pointer;font-family:'Courier New',monospace;font-size:0.9rem;transition:all 0.3s;}
+.btn:hover{background:rgba(77,210,255,0.5);box-shadow:0 0 20px rgba(77,210,255,0.8);}
+.btn.danger{background:rgba(255,0,85,0.3);border-color:#ff0055;color:#ff0055;}
+.btn.danger:hover{background:rgba(255,0,85,0.5);box-shadow:0 0 20px rgba(255,0,85,1);}
+.minority-access{position:fixed;bottom:20px;right:20px;background:rgba(40,0,20,0.9);border:2px solid rgba(255,0,85,0.6);border-radius:8px;padding:15px;z-index:3000;max-width:300px;}
+.minority-header{font-size:0.9rem;color:#ff0055;margin-bottom:10px;text-transform:uppercase;}
+.dissent-warning{font-size:0.7rem;color:#8fdbff;margin:10px 0;line-height:1.6;}
+.override-btn{width:100%;background:rgba(255,0,85,0.2);border:1px solid #ff0055;color:#ff0055;padding:8px;margin:5px 0;font-size:0.75rem;cursor:pointer;border-radius:4px;font-family:'Courier New',monospace;}
+.override-btn:disabled{opacity:0.3;cursor:not-allowed;}
+#ball-drop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:200px;height:200px;background:radial-gradient(circle,#8b4513,#4a2511);border:4px solid #ff6b35;border-radius:50%;z-index:6000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 100px rgba(255,107,53,1);transition:transform 0.8s cubic-bezier(0.68,-0.55,0.265,1.55);animation:drop 2s ease-in-out;}
+#ball-drop.show{transform:translate(-50%,-50%) scale(1);}
+@keyframes drop{0%{top:-20%;transform:translate(-50%,0) scale(0.5) rotateX(0deg);}70%{top:52%;}100%{top:50%;transform:translate(-50%,-50%) scale(1) rotateX(360deg);}}
+.ball-name{font-size:1.2rem;color:#fff;font-weight:bold;text-shadow:0 0 10px #000;text-align:center;}
+#system-log{position:fixed;bottom:20px;left:20px;width:400px;max-height:200px;background:rgba(0,20,40,0.9);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:15px;z-index:3000;overflow-y:auto;font-size:0.7rem;}
+.log-entry{margin:5px 0;color:#8fdbff;}
+.log-entry.warning{color:#ff6b35;}
+.log-entry.critical{color:#ff0055;font-weight:bold;}
+#workspace{position:absolute;width:100%;height:calc(100% - 300px);top:140px;left:0;transform-style:preserve-3d;}
+.evidence{position:absolute;width:280px;background:rgba(0,20,40,0.85);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:10px;transform-style:preserve-3d;opacity:0.3;pointer-events:none;transition:all 0.3s;cursor:pointer;}
+.evidence.revealed{opacity:1;pointer-events:auto;}
+.evidence:hover{border-color:#4dd2ff;box-shadow:0 0 30px rgba(77,210,255,0.8);transform:scale(1.05);}
+.evidence video{width:100%;height:auto;max-height:160px;border-radius:4px;transition:all 0.3s;}
+.evidence:hover video{filter:brightness(1.2);}
+.evidence-label{font-size:0.65rem;color:#8fdbff;margin-top:8px;}
+#focus-view{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.98);z-index:8000;display:none;align-items:center;justify-content:center;}
+#focus-view.active{display:flex;}
+.focus-content{width:90%;max-width:1200px;height:80%;background:rgba(0,20,40,0.95);border:3px solid #4dd2ff;border-radius:15px;padding:30px;position:relative;box-shadow:0 0 100px rgba(77,210,255,1);animation:zoomIn 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);}
+@keyframes zoomIn{0%{transform:scale(0) rotate(-10deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+.focus-video{width:100%;height:calc(100% - 100px);background:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.focus-video video{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 0 50px rgba(77,210,255,0.5);}
+.focus-header{font-size:1.5rem;color:#4dd2ff;margin-bottom:20px;text-transform:uppercase;letter-spacing:3px;}
+.focus-controls{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:15px;}
+.close-focus{position:absolute;top:20px;right:30px;font-size:2rem;color:#4dd2ff;cursor:pointer;transition:all 0.3s;}
+.close-focus:hover{color:#ff6b35;transform:rotate(90deg) scale(1.2);}
+#crime-assembly{position:fixed;top:50%;right:20px;transform:translateY(-50%);width:350px;background:rgba(0,20,40,0.95);border:2px solid rgba(255,107,53,0.6);border-radius:10px;padding:20px;z-index:3000;max-height:80vh;overflow-y:auto;}
+.assembly-header{font-size:1.1rem;color:#ff6b35;margin-bottom:15px;text-transform:uppercase;border-bottom:2px solid rgba(255,107,53,0.4);padding-bottom:10px;}
+.evidence-fragment{background:rgba(77,210,255,0.1);border:2px dashed rgba(77,210,255,0.4);border-radius:6px;padding:12px;margin:10px 0;cursor:move;transition:all 0.3s;}
+.evidence-fragment:hover{border-color:#4dd2ff;background:rgba(77,210,255,0.2);transform:translateX(5px);}
+.evidence-fragment.placed{border-style:solid;border-color:#00ff88;background:rgba(0,255,136,0.2);cursor:default;}
+.evidence-fragment.placed:hover{transform:none;}
+.fragment-label{font-size:0.75rem;color:#8fdbff;margin-bottom:5px;text-transform:uppercase;}
+.fragment-data{font-size:0.85rem;color:#4dd2ff;font-weight:bold;}
+.assembly-zone{background:rgba(255,107,53,0.1);border:2px dashed #ff6b35;border-radius:8px;padding:15px;margin:15px 0;min-height:200px;}
+.assembly-title{font-size:0.9rem;color:#ff6b35;margin-bottom:10px;text-align:center;}
+.reconstruction-item{background:rgba(0,255,136,0.2);border:1px solid #00ff88;border-radius:4px;padding:8px;margin:5px 0;font-size:0.75rem;color:#00ff88;}
+.completion-status{text-align:center;margin-top:15px;padding:10px;background:rgba(0,0,0,0.5);border-radius:6px;}
+.status-bar{height:10px;background:rgba(77,210,255,0.2);border-radius:5px;overflow:hidden;margin:10px 0;}
+.status-fill{height:100%;background:linear-gradient(90deg,#4dd2ff,#00ff88);transition:width 0.5s;box-shadow:0 0 10px rgba(77,210,255,0.8);}
+#override-panel{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:7000;display:none;align-items:center;justify-content:center;}
+#override-panel.show{display:flex;}
+.override-content{width:600px;background:rgba(40,0,20,0.98);border:3px solid #ff0055;border-radius:12px;padding:30px;}
+.override-title{font-size:1.5rem;color:#ff0055;text-align:center;margin-bottom:20px;}
+.precog-comparison{display:flex;justify-content:space-between;margin:20px 0;}
+.precog-view{width:30%;background:rgba(0,0,0,0.5);border:1px solid rgba(77,210,255,0.4);border-radius:4px;padding:10px;}
+.precog-view.dissent{border-color:#ff0055;border-width:2px;}
+.view-label{font-size:0.7rem;color:#8fdbff;margin-bottom:8px;text-align:center;}
+.view-frame{width:100%;height:100px;background:#000;border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="apparatus">
+
+<!-- Precog Tanks (Biological Layer) -->
+<div class="precog-tank agatha">
+<div class="tank-header" style="color:#ff6b35;">◈ AGATHA (α-PRIME)</div>
+<div class="extraction-status">NEURAL EXTRACTION: <span id="agatha-status">INITIALIZING...</span></div>
+<div class="neural-bar"><div class="neural-fill" id="agatha-neural" style="width:0%;"></div></div>
+<div class="extraction-status">PHOTON MILK: <span style="color:#00ff88;">OPTIMAL</span></div>
+<div class="extraction-status">TALENT GRADE: <span style="color:#ff6b35;">A+ (MOST SENSITIVE)</span></div>
+<div class="vision-preview" id="agatha-preview">
+<div class="vision-label">VISION STREAM</div>
+</div>
+</div>
+
+<div class="precog-tank arthur">
+<div class="tank-header" style="color:#4dd2ff;">◈ ARTHUR (β-SECOND)</div>
+<div class="extraction-status">NEURAL EXTRACTION: <span id="arthur-status">INITIALIZING...</span></div>
+<div class="neural-bar"><div class="neural-fill" id="arthur-neural" style="width:0%;"></div></div>
+<div class="extraction-status">PHOTON MILK: <span style="color:#00ff88;">OPTIMAL</span></div>
+<div class="extraction-status">TALENT GRADE: <span style="color:#4dd2ff;">B+ (RELIABLE)</span></div>
+<div class="vision-preview" id="arthur-preview">
+<div class="vision-label">VISION STREAM</div>
+</div>
+</div>
+
+<div class="precog-tank dashiell">
+<div class="tank-header" style="color:#00ff88;">◈ DASHIELL (γ-THIRD)</div>
+<div class="extraction-status">NEURAL EXTRACTION: <span id="dashiell-status">INITIALIZING...</span></div>
+<div class="neural-bar"><div class="neural-fill" id="dashiell-neural" style="width:0%;"></div></div>
+<div class="extraction-status">PHOTON MILK: <span style="color:#00ff88;">OPTIMAL</span></div>
+<div class="extraction-status">TALENT GRADE: <span style="color:#00ff88;">B (CONSISTENT)</span></div>
+<div class="vision-preview" id="dashiell-preview">
+<div class="vision-label">VISION STREAM</div>
+</div>
+</div>
+
+<!-- Workspace (Evidence appears only when system permits) -->
+<div id="workspace"></div>
+
+<!-- Majority Report Modal (Appears Autonomously) -->
+<div id="majority-report">
+<div class="report-header">⚠ MAJORITY REPORT COMPILED ⚠</div>
+<div class="consensus-box">
+<div style="font-size:0.9rem;color:#8fdbff;margin-bottom:15px;">CONSENSUS ACHIEVED: 2/3 PRECOGS CONCUR</div>
+<div class="perpetrator">PERPETRATOR: <span id="perp-name">UNKNOWN</span></div>
+<div style="font-size:0.85rem;color:#8fdbff;margin:10px 0;">CRIME TYPE: <span style="color:#ff0055;">HOMICIDE (PREMEDITATED)</span></div>
+<div style="font-size:0.85rem;color:#8fdbff;margin:10px 0;">VICTIM: <span style="color:#ff0055;" id="victim-name">CALCULATING...</span></div>
+<div style="font-size:0.85rem;color:#8fdbff;margin:10px 0;">LOCATION: <span style="color:#ff6b35;" id="crime-location">CALCULATING...</span></div>
+<div style="font-size:0.85rem;color:#8fdbff;margin:10px 0;">TIME: <span style="color:#00ff88;" id="crime-time">CALCULATING...</span></div>
+<div class="countdown">TIME TO INTERVENTION: <span id="countdown">CALCULATING...</span></div>
+</div>
+<div class="action-required">
+<div style="font-size:1rem;color:#ff0055;font-weight:bold;text-align:center;margin-bottom:15px;">⚠ IMMEDIATE ACTION REQUIRED ⚠</div>
+<div style="text-align:center;">
+<button class="btn danger" onclick="issueWarrant()">ISSUE ARREST WARRANT</button>
+<button class="btn" onclick="requestMinorityReport()">REQUEST MINORITY REPORT</button>
+</div>
+</div>
+</div>
+
+<!-- Ball Drop (Autonomous Event) -->
+<div id="ball-drop">
+<div class="ball-name" id="ball-name">CALCULATING...</div>
+</div>
+
+<!-- System Log (Shows Autonomous Actions) -->
+<div id="system-log">
+<div style="font-size:0.9rem;color:#4dd2ff;margin-bottom:10px;font-weight:bold;">SYSTEM LOG</div>
+<div id="log-entries"></div>
+</div>
+
+<!-- Crime Assembly Panel -->
+<div id="crime-assembly">
+<div class="assembly-header">⚡ CRIME RECONSTRUCTION</div>
+<div style="font-size:0.75rem;color:#8fdbff;margin-bottom:15px;">
+Drag evidence fragments to assembly zone to reconstruct WHERE and WHEN the crime will occur.
+</div>
+
+<div style="font-size:0.8rem;color:#ff6b35;font-weight:bold;margin-bottom:10px;">EVIDENCE FRAGMENTS:</div>
+<div id="fragments-pool"></div>
+
+<div class="assembly-zone" id="assembly-zone">
+<div class="assembly-title">⬇ DROP EVIDENCE HERE ⬇</div>
+<div id="reconstructed-crime"></div>
+</div>
+
+<div class="completion-status">
+<div style="font-size:0.75rem;color:#8fdbff;margin-bottom:5px;">RECONSTRUCTION PROGRESS</div>
+<div class="status-bar">
+<div class="status-fill" id="progress-fill" style="width:0%;"></div>
+</div>
+<div style="font-size:0.7rem;color:#4dd2ff;"><span id="placed-count">0</span> / <span id="total-count">0</span> FRAGMENTS PLACED</div>
+</div>
+</div>
+
+<!-- Minority Report Access (Restricted) -->
+<div class="minority-access">
+<div class="minority-header">⚠ MINORITY REPORT ACCESS</div>
+<div class="dissent-warning">
+WARNING: Accessing minority reports may reveal alternative timelines that undermine operational certainty. Override requires supervisor authorization.
+</div>
+<button class="override-btn" id="override-btn" disabled onclick="showMinorityReports()">
+🔒 OVERRIDE LOCKED (CONSENSUS REQUIRED)
+</button>
+<div style="font-size:0.65rem;color:#8fdbff;margin-top:10px;">
+Authority Level: <span style="color:#ff0055;">INSUFFICIENT</span>
+</div>
+</div>
+
+<!-- Focus View (Zoom to Vision) -->
+<div id="focus-view">
+<div class="focus-content">
+<span class="close-focus" onclick="closeFocus()">✕</span>
+<div class="focus-header" id="focus-title">VISION ANALYSIS</div>
+<div class="focus-video">
+<video id="focus-video-player" controls autoplay loop></video>
+</div>
+<div class="focus-controls">
+<button class="btn" onclick="scrubTemporal(-5)">⏪ -5s</button>
+<button class="btn" onclick="togglePlayback()">⏯ PLAY/PAUSE</button>
+<button class="btn" onclick="scrubTemporal(5)">+5s ⏩</button>
+<button class="btn danger" onclick="flagEvidence()">🚩 FLAG CRITICAL</button>
+</div>
+</div>
+</div>
+
+<!-- Minority Report Override Panel -->
+<div id="override-panel">
+<div class="override-content">
+<div class="override-title">⚠ MINORITY REPORT DISCLOSURE ⚠</div>
+<div style="font-size:0.85rem;color:#8fdbff;margin:15px 0;">
+DISSENTING PRECOG: <span style="color:#ff6b35;">AGATHA</span><br>
+DISSENT TYPE: <span style="color:#ff0055;">ALTERNATIVE TIMELINE DETECTED</span>
+</div>
+<div class="precog-comparison">
+<div class="precog-view">
+<div class="view-label">ARTHUR VISION</div>
+<div class="view-frame"></div>
+<div style="font-size:0.65rem;color:#8fdbff;margin-top:5px;">CONSENSUS: MURDER OCCURS</div>
+</div>
+<div class="precog-view">
+<div class="view-label">DASHIELL VISION</div>
+<div class="view-frame"></div>
+<div style="font-size:0.65rem;color:#8fdbff;margin-top:5px;">CONSENSUS: MURDER OCCURS</div>
+</div>
+<div class="precog-view dissent">
+<div class="view-label" style="color:#ff0055;">AGATHA VISION (MINORITY)</div>
+<div class="view-frame"></div>
+<div style="font-size:0.65rem;color:#ff0055;margin-top:5px;">DISSENT: SUSPECT REFRAINS AFTER LEARNING OF PREDICTION</div>
+</div>
+</div>
+<div style="background:rgba(255,0,85,0.2);padding:15px;border-radius:8px;margin-top:20px;">
+<div style="font-size:0.8rem;color:#ff0055;font-weight:bold;">PARADOX DETECTED:</div>
+<div style="font-size:0.75rem;color:#8fdbff;margin-top:10px;">
+Minority report suggests prediction awareness alters outcome. System creates self-fulfilling prophecy. Arresting suspect may validate prediction that wouldn't occur without intervention.
+</div>
+</div>
+<div style="text-align:center;margin-top:20px;">
+<button class="btn" onclick="closeOverride()">CLOSE (MAINTAIN CONSENSUS)</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+const FILES=['upscale (3).mp4','video_15c93e952db04b1e8f339d7722f50704.mp4','video_279f04f7b4774739b1ac99cdbdc55105.mp4','video_452d34f6190d4a5998c640735e1df40b.mp4','video_4e67be4d149e4287be062e12e582d434.mp4','video_6246ea1b7d1e4c9d8ab7ab645216213c.mp4','video_6bfb8e2c0df842a0b3a81da701f5ee37 (1).mp4','video_711b2eb8a2f542e2b12ba4561d24d1ca.mp4','video_7f59692091c8411f8fa4b5ab284bdfad.mp4','video_8520f4fb461f44bb80e1f0d2217e2953.mp4','video_8c8b57898dff49b4b64331f55ea6b6b0.mp4','video_93ff4e67ec3a44d08caa349828caf877.mp4','video_9672fc69b53c4627bd8cc58128d3a191.mp4','video_9a421d8cbbd14b83a1b3cabd94e6261f.mp4','video_a42b80dc8b2b41d88f54c82c90a1b5a7.mp4','video_ac1eefb6b5954819aa5d0d6d96233e0a.mp4','video_acba8548059b4516837801ba219abfd7.mp4','video_ada897fbe9cf45d9ade18ab086db75a5 (1).mp4','video_d243f01067c24210abcb1877c4b100ed.mp4','video_dfb12ea7913948c8bc7cf53000187cad.mp4','video_e0dfaac298164cb1a3b95f374252cecb (1).mp4','video_e79dc2c00d304bfeaa712920dd380a7a.mp4'];
+const PATH='TILTH INVESTIGATION/';
+const PRECOGS=['AGATHA','ARTHUR','DASHIELL'];
+const NAMES=['SUBJECT_A','SUBJECT_B','OPERATOR','INVESTIGATOR_001','UNKNOWN_MALE'];
+
+let state={
+phase:'extraction',
+visions:{agatha:[],arthur:[],dashiell:[]},
+consensus:null,
+minorityReport:null,
+countdown:null,
+evidence:[],
+warrantIssued:false,
+focusedVision:null,
+fragments:[],
+placedFragments:0,
+crimeLocation:null,
+crimeTime:null,
+crimeVictim:null
+};
+
+const LOCATIONS=['TILTH INVESTIGATION SITE','SECTOR 7 WAREHOUSE','METRO STATION ALPHA','ROOFTOP SURVEILLANCE ZONE','ABANDONED FACTORY DISTRICT'];
+const TIMES=['23:47 HOURS','02:15 HOURS','18:30 HOURS','04:45 HOURS','21:00 HOURS'];
+const VICTIMS=['SUBJECT_DELTA','INVESTIGATOR_CHEN','CIVILIAN_047','OPERATOR_KNOX','WITNESS_MARTINEZ'];
+
+function log(msg,type='normal'){
+const el=document.getElementById('log-entries');
+const entry=document.createElement('div');
+entry.className='log-entry'+(type==='warning'?' warning':'')+(type==='critical'?' critical':'');
+entry.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+el.insertBefore(entry,el.firstChild);
+if(el.children.length>20)el.removeChild(el.lastChild);
+}
+
+function init(){
+log('PRECRIME APPARATUS INITIALIZING...','warning');
+log('Biological substrate online: 3 precogs detected');
+log('Neural extraction protocols activated');
+setTimeout(()=>startExtraction(),2000);
+}
+
+function startExtraction(){
+log('Beginning vision extraction from precog tanks...','warning');
+state.phase='extracting';
+
+PRECOGS.forEach((name,i)=>{
+setTimeout(()=>{
+extractVisions(name.toLowerCase(),i);
+},i*3000);
+});
+}
+
+function extractVisions(precog,index){
+const statusEl=document.getElementById(precog+'-status');
+const neuralEl=document.getElementById(precog+'-neural');
+const previewEl=document.getElementById(precog+'-preview');
+
+log('Extracting visions from '+precog.toUpperCase()+'...');
+statusEl.textContent='EXTRACTING...';
+
+let progress=0;
+const interval=setInterval(()=>{
+progress+=Math.random()*15;
+if(progress>100){
+progress=100;
+clearInterval(interval);
+completeExtraction(precog,index,previewEl);
+}
+neuralEl.style.width=progress+'%';
+},200);
+}
+
+function completeExtraction(precog,index,previewEl){
+const statusEl=document.getElementById(`${precog}-status`);
+statusEl.textContent='VISION ACQUIRED';
+log(`${precog.toUpperCase()}: Vision stream captured`,'warning');
+
+// Load random video as "vision"
+const videoFile=FILES[Math.floor(Math.random()*FILES.length)];
+state.visions[precog]=[videoFile];
+
+const video=document.createElement('video');
+video.src=PATH+videoFile;
+video.muted=true;
+video.loop=true;
+video.play();
+previewEl.appendChild(video);
+
+// Add click handler to zoom into vision
+previewEl.onclick=()=>zoomToVision(precog,videoFile);
+previewEl.style.cursor='pointer';
+
+// Check if all three complete
+const allComplete=PRECOGS.every(p=>state.visions[p.toLowerCase()].length>0);
+if(allComplete){
+setTimeout(()=>{
+generateEvidenceFragments();
+setTimeout(()=>aggregateVisions(),3000);
+},2000);
+}
+}
+
+function generateEvidenceFragments(){
+log('Generating evidence fragments from precog visions...','warning');
+state.phase='fragmenting';
+
+// Randomly select crime details
+state.crimeLocation=LOCATIONS[Math.floor(Math.random()*LOCATIONS.length)];
+state.crimeTime=TIMES[Math.floor(Math.random()*TIMES.length)];
+state.crimeVictim=VICTIMS[Math.floor(Math.random()*VICTIMS.length)];
+
+// Create fragments - each precog sees different aspects
+const fragmentTypes=[
+{type:'location',label:'LOCATION DATA',data:state.crimeLocation,precog:'AGATHA'},
+{type:'temporal',label:'TEMPORAL MARKER',data:state.crimeTime,precog:'ARTHUR'},
+{type:'victim',label:'VICTIM IDENTITY',data:state.crimeVictim,precog:'DASHIELL'},
+{type:'location',label:'LOCATION CONFIRM',data:state.crimeLocation,precog:'ARTHUR'},
+{type:'temporal',label:'TIME WINDOW',data:state.crimeTime,precog:'AGATHA'},
+{type:'method',label:'METHOD INDICATOR',data:'BLUNT FORCE TRAUMA',precog:'DASHIELL'}
+];
+
+state.fragments=fragmentTypes;
+document.getElementById('total-count').textContent=fragmentTypes.length;
+
+const pool=document.getElementById('fragments-pool');
+pool.innerHTML='';
+
+fragmentTypes.forEach((frag,i)=>{
+const fragEl=document.createElement('div');
+fragEl.className='evidence-fragment';
+fragEl.draggable=true;
+fragEl.dataset.index=i;
+fragEl.innerHTML='<div class="fragment-label">'+frag.label+' ('+frag.precog+')</div><div class="fragment-data">'+frag.data+'</div>';
+fragEl.ondragstart=handleDragStart;
+pool.appendChild(fragEl);
+});
+
+log('6 evidence fragments extracted from precog streams');
+log('Begin spatial assembly to reconstruct crime parameters','warning');
+
+// Setup drop zone
+const zone=document.getElementById('assembly-zone');
+zone.ondragover=e=>e.preventDefault();
+zone.ondrop=handleDrop;
+}
+
+function aggregateVisions(){
+log('MAJORITY REPORT ALGORITHM ACTIVATED','critical');
+log('Analyzing precog consensus patterns...');
+state.phase='aggregating';
+
+setTimeout(()=>{
+// Simulate consensus (2 agree, 1 dissents)
+const perp=NAMES[Math.floor(Math.random()*NAMES.length)];
+state.consensus={perpetrator:perp,location:'TILTH SITE',timeWindow:Math.floor(Math.random()*72)+24};
+state.minorityReport={precog:'AGATHA',dissent:'Alternative timeline where suspect refrains'};
+
+log('CONSENSUS ACHIEVED: 2/3 precogs concur','critical');
+log('Perpetrator identified: '+perp,'critical');
+log('Minority report detected (1 dissenting vision)','warning');
+log('Minority report suppressed per protocol');
+
+// Enable minority access after delay
+setTimeout(()=>{
+document.getElementById('override-btn').disabled=false;
+document.getElementById('override-btn').textContent='🔓 REQUEST OVERRIDE ACCESS';
+log('Minority report override now available');
+},5000);
+
+// Ball drop event
+ballDrop(perp);
+
+// Then show majority report
+setTimeout(()=>showMajorityReport(),3000);
+},3000);
+}
+
+function ballDrop(name){
+log('BALL DROP INITIATED: '+name,'critical');
+const ball=document.getElementById('ball-drop');
+const ballName=document.getElementById('ball-name');
+ballName.textContent=name;
+ball.classList.add('show');
+
+setTimeout(()=>{
+ball.classList.remove('show');
+},4000);
+}
+
+function showMajorityReport(){
+const modal=document.getElementById('majority-report');
+document.getElementById('perp-name').textContent=state.consensus.perpetrator;
+document.getElementById('victim-name').textContent=state.crimeVictim||'UNKNOWN';
+document.getElementById('crime-location').textContent=state.crimeLocation||'UNKNOWN';
+document.getElementById('crime-time').textContent=state.crimeTime||'UNKNOWN';
+
+// Start countdown
+state.countdown=state.consensus.timeWindow*3600;
+modal.classList.add('active');
+updateCountdown();
+}
+
+function updateCountdown(){
+if(!state.countdown)return;
+const hours=Math.floor(state.countdown/3600);
+const mins=Math.floor((state.countdown%3600)/60);
+document.getElementById('countdown').textContent=hours+'H '+mins+'M';
+state.countdown-=60;
+if(state.countdown>0)setTimeout(updateCountdown,1000);
+}
+
+function issueWarrant(){
+if(state.warrantIssued)return;
+state.warrantIssued=true;
+log('ARREST WARRANT ISSUED: '+state.consensus.perpetrator,'critical');
+log('Juridical force activated - suspect apprehension authorized');
+log('PreCrime intervention protocol engaged');
+
+document.getElementById('majority-report').classList.remove('active');
+
+setTimeout(()=>{
+alert('ARREST WARRANT ISSUED\n\nPERPETRATOR: '+state.consensus.perpetrator+'\nCRIME: HOMICIDE (PREMEDITATED)\nAUTHORITY: PRECRIME DIVISION\n\nSuspect will be detained before crime occurs.\nTemporal intervention: AUTHORIZED');
+},500);
+}
+
+function requestMinorityReport(){
+log('Minority report access requested','warning');
+log('Checking authorization level...');
+setTimeout(()=>{
+log('Authorization insufficient - consensus override required','warning');
+alert('ACCESS DENIED\n\nMinority report viewing requires supervisor override.\nCurrent consensus must be maintained for operational certainty.\n\nRequest logged for review.');
+},1000);
+}
+
+function showMinorityReports(){
+log('MINORITY REPORT OVERRIDE ACTIVATED','critical');
+log('Displaying dissenting precog visions...');
+document.getElementById('override-panel').classList.add('show');
+}
+
+function closeOverride(){
+document.getElementById('override-panel').classList.remove('show');
+log('Minority report panel closed - consensus maintained');
+}
+
+// Zoom to vision (click handler)
+function zoomToVision(precog,videoFile){
+log('Zooming to '+precog.toUpperCase()+' vision...','warning');
+const focusView=document.getElementById('focus-view');
+const focusTitle=document.getElementById('focus-title');
+const focusPlayer=document.getElementById('focus-video-player');
+
+focusTitle.textContent='◈ '+precog.toUpperCase()+' VISION STREAM';
+focusPlayer.src=PATH+videoFile;
+focusPlayer.muted=false;
+focusPlayer.play();
+
+focusView.classList.add('active');
+state.focusedVision={precog:precog,videoFile:videoFile};
+}
+
+// Close focus view
+function closeFocus(){
+const focusView=document.getElementById('focus-view');
+const focusPlayer=document.getElementById('focus-video-player');
+focusPlayer.pause();
+focusPlayer.src='';
+focusView.classList.remove('active');
+state.focusedVision=null;
+log('Focus view closed');
+}
+
+// Temporal scrubbing controls
+function scrubTemporal(seconds){
+const player=document.getElementById('focus-video-player');
+player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+seconds));
+const sign=seconds>0?'+':'';
+log('Temporal scrub: '+sign+seconds+'s');
+}
+
+function togglePlayback(){
+const player=document.getElementById('focus-video-player');
+if(player.paused){
+player.play();
+log('Playback resumed');
+}else{
+player.pause();
+log('Playback paused');
+}
+}
+
+function flagEvidence(){
+if(!state.focusedVision)return;
+log('EVIDENCE FLAGGED: '+state.focusedVision.precog.toUpperCase()+' vision marked critical','critical');
+alert('CRITICAL EVIDENCE FLAGGED\n\nPRECOG: '+state.focusedVision.precog.toUpperCase()+'\nVISION: '+state.focusedVision.videoFile+'\n\nThis evidence has been marked for immediate analysis.');
+}
+
+// Drag and drop handlers
+let draggedFragment=null;
+
+function handleDragStart(e){
+draggedFragment=parseInt(e.target.dataset.index);
+e.target.style.opacity='0.4';
+log('Fragment selected for placement');
+}
+
+function handleDrop(e){
+e.preventDefault();
+if(draggedFragment===null)return;
+
+const frag=state.fragments[draggedFragment];
+const fragEl=document.querySelector('[data-index="'+draggedFragment+'"]');
+
+// Move to reconstruction zone
+fragEl.classList.add('placed');
+fragEl.draggable=false;
+fragEl.style.opacity='1';
+
+const reconstructed=document.getElementById('reconstructed-crime');
+const item=document.createElement('div');
+item.className='reconstruction-item';
+item.innerHTML='<strong>'+frag.label+':</strong> '+frag.data;
+reconstructed.appendChild(item);
+
+state.placedFragments++;
+document.getElementById('placed-count').textContent=state.placedFragments;
+
+const progress=(state.placedFragments/state.fragments.length)*100;
+document.getElementById('progress-fill').style.width=progress+'%';
+
+log('Evidence fragment placed: '+frag.label,'warning');
+
+// Check if reconstruction complete
+if(state.placedFragments===state.fragments.length){
+setTimeout(()=>completeReconstruction(),1000);
+}
+
+draggedFragment=null;
+}
+
+function completeReconstruction(){
+log('CRIME RECONSTRUCTION COMPLETE','critical');
+log('WHERE: '+state.crimeLocation,'critical');
+log('WHEN: '+state.crimeTime,'critical');
+log('VICTIM: '+state.crimeVictim,'critical');
+log('All temporal and spatial parameters confirmed');
+
+// Trigger majority report with complete details
+setTimeout(()=>ballDrop(NAMES[Math.floor(Math.random()*NAMES.length)]),1500);
+setTimeout(()=>showMajorityReport(),3000);
+}
+
+// Enhanced tank interactions
+document.addEventListener('DOMContentLoaded',()=>{
+// Make precog tanks pulse on hover
+document.querySelectorAll('.precog-tank').forEach(tank=>{
+tank.addEventListener('mouseenter',()=>{
+tank.style.transform='scale(1.02)';
+tank.style.boxShadow='0 0 40px rgba(77,210,255,0.8)';
+});
+tank.addEventListener('mouseleave',()=>{
+tank.style.transform='scale(1)';
+tank.style.boxShadow='';
+});
+});
+});
+
+// Initialize apparatus
+init();
+</script>
+</body>
+</html>

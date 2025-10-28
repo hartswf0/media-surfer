@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Design Fiction - Where Science Fact and Science Fiction Swap Properties</title>
+    <style>
+        /* Saul Bass Inspired Design System */
+        :root {
+            --bass-red: #E63946;
+            --bass-black: #1D1D1D;
+            --bass-white: #FEFEFE;
+            --bass-gray: #4A4A4A;
+            --accent-orange: #F77F00;
+            --transition-speed: 0.4s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: var(--bass-black);
+            color: var(--bass-white);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            touch-action: pan-y;
+        }
+
+        /* Slide Container */
+        .presentation {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            display: flex;
+            transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* Slide Backgrounds - Saul Bass Style */
+        .slide:nth-child(odd) {
+            background: var(--bass-white);
+            color: var(--bass-black);
+        }
+
+        .slide:nth-child(even) {
+            background: var(--bass-black);
+            color: var(--bass-white);
+        }
+
+        .slide.red-accent {
+            background: var(--bass-red);
+            color: var(--bass-white);
+        }
+
+        /* Typography - Bold Saul Bass Style */
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        p, li {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            max-width: 900px;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.8rem);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        /* Geometric Elements - Saul Bass Style */
+        .geometric-bg {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        .circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 20px solid currentColor;
+        }
+
+        .square {
+            width: 200px;
+            height: 200px;
+            background: currentColor;
+            transform: rotate(45deg);
+        }
+
+        .line {
+            width: 400px;
+            height: 8px;
+            background: currentColor;
+        }
+
+        /* Quote Styling */
+        .quote {
+            font-size: clamp(1.3rem, 3vw, 2.2rem);
+            font-style: italic;
+            line-height: 1.5;
+            padding: 2rem;
+            border-left: 8px solid var(--bass-red);
+            margin: 2rem auto;
+            max-width: 800px;
+            position: relative;
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            left: -0.5rem;
+            top: -1rem;
+            color: var(--bass-red);
+            font-family: Georgia, serif;
+        }
+
+        .attribution {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-style: normal;
+            margin-top: 1rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.6rem;
+            width: 0;
+            height: 0;
+            border-left: 12px solid var(--bass-red);
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        /* Images and Media */
+        .media-container {
+            max-width: 100%;
+            margin: 2rem auto;
+            position: relative;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border: 4px solid currentColor;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            max-width: 800px;
+            margin: 2rem auto;
+            border: 4px solid currentColor;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bass-red);
+            color: var(--bass-white);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+            touch-action: manipulation;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-orange);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Progress Indicator */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--bass-red);
+            transition: width var(--transition-speed) ease;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: var(--bass-red);
+            color: var(--bass-white);
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            z-index: 1000;
+        }
+
+        /* Speaker Notes */
+        .notes-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            color: var(--bass-white);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            z-index: 1001;
+            touch-action: manipulation;
+        }
+
+        .notes-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .speaker-notes {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            background: rgba(29, 29, 29, 0.95);
+            backdrop-filter: blur(10px);
+            color: var(--bass-white);
+            padding: 2rem;
+            max-height: 40vh;
+            overflow-y: auto;
+            transition: bottom var(--transition-speed) ease;
+            z-index: 999;
+            border-top: 4px solid var(--bass-red);
+        }
+
+        .speaker-notes.active {
+            bottom: 0;
+        }
+
+        .speaker-notes h4 {
+            color: var(--bass-red);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .speaker-notes p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Content Sections */
+        .content-box {
+            background: rgba(230, 57, 70, 0.1);
+            padding: 2rem;
+            margin: 1rem auto;
+            max-width: 900px;
+            border-left: 8px solid var(--bass-red);
+        }
+
+        .highlight {
+            background: var(--bass-red);
+            color: var(--bass-white);
+            padding: 0.2rem 0.5rem;
+            display: inline-block;
+        }
+
+        /* Timeline Style */
+        .timeline-item {
+            margin: 2rem 0;
+            padding-left: 3rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 20px;
+            height: 20px;
+            background: var(--bass-red);
+            border-radius: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 1.5rem;
+            width: 2px;
+            height: calc(100% + 2rem);
+            background: var(--bass-red);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 1.5rem;
+            }
+
+            .nav-controls {
+                bottom: 1rem;
+                right: 1rem;
+                gap: 0.5rem;
+            }
+
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .slide-counter {
+                bottom: 1rem;
+                left: 1rem;
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .notes-toggle {
+                top: 1rem;
+                right: 1rem;
+                width: 50px;
+                height: 50px;
+            }
+
+            .quote {
+                padding: 1.5rem;
+                font-size: 1.2rem;
+            }
+
+            .geometric-bg {
+                opacity: 0.08;
+            }
+
+            .circle {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .slide {
+                padding: 1rem;
+            }
+
+            li::before {
+                border-left-width: 8px;
+                border-top-width: 6px;
+                border-bottom-width: 6px;
+            }
+
+            .timeline-item {
+                padding-left: 2rem;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Grid Layout for Case Studies */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+            max-width: 1000px;
+        }
+
+        .grid-item {
+            padding: 1.5rem;
+            background: rgba(230, 57, 70, 0.1);
+            border: 2px solid var(--bass-red);
+        }
+
+        .grid-item h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--bass-red);
+        }
+
+        /* Works Cited */
+        .citation {
+            text-align: left;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(230, 57, 70, 0.3);
+            font-size: 1rem;
+        }
+
+        .citation:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Slide Counter -->
+        <div class="slide-counter" id="slideCounter">1 / 18</div>
+
+        <!-- Notes Toggle -->
+        <button class="notes-toggle" id="notesToggle" aria-label="Toggle speaker notes">
+            📝
+        </button>
+
+        <!-- Slides Container -->
+        <div class="slides-container" id="slidesContainer">
+            
+            <!-- Slide 1: Title -->
+            <div class="slide red-accent" data-notes="Welcome to our exploration of Design Fiction. This presentation is based on Julian Bleecker's influential 2009 essay that helped define the field. We'll be looking at how fiction becomes fact and how designed objects help us imagine different futures. Time: 2 minutes.">
+                <div class="geometric-bg circle" style="top: 10%; left: -10%;"></div>
+                <div class="geometric-bg square" style="bottom: 10%; right: -5%;"></div>
+                <h1>Design<br>Fiction</h1>
+                <p class="subtitle">Where Science Fact and Science Fiction Swap Properties</p>
+                <p style="margin-top: 2rem; font-size: 1.2rem;">Based on Julian Bleecker's 2009 Essay</p>
+            </div>
+
+            <!-- Slide 2: Problem Space -->
+            <div class="slide" data-notes="We start with understanding why fiction matters. Dennis Dutton argued that fiction serves an evolutionary purpose - it lets us test ideas safely. Eugene Thacker added that science fiction doesn't just predict technology, it creates the conditions that make that technology possible. Time: 3 minutes.">
+                <h2>The Problem Space</h2>
+                <div class="quote">
+                    Fiction is evolutionarily valuable because it allows low-cost experimentation compared to trying things for real
+                    <div class="attribution">— Dennis Dutton</div>
+                </div>
+                <p style="text-align: center; font-size: 1.3rem; margin-top: 2rem;">
+                    Science fiction <span class="highlight">creates the conditions</span> for technological possibility
+                </p>
+            </div>
+
+            <!-- Slide 3: What Is Design Fiction? -->
+            <div class="slide" data-notes="Bleecker's core definition emphasizes the hybrid nature of design fiction. It's not pure science, not pure fiction, but something new that operates in the productive tension between them. This 'muddle' isn't a problem - it's an advantage. Notice how he positions it between the 'arrogance' of science fact and the 'seriously playful' nature of science fiction. Time: 4 minutes.">
+                <h2>What Is Design Fiction?</h2>
+                <div class="content-box">
+                    <p style="font-size: 1.4rem; line-height: 1.6;">
+                        Design fiction is a <span class="highlight">conflation of design, science fact, and science fiction</span>. 
+                        It is an amalgamation of practices that together bends the expectations as to what each does on its own.
+                    </p>
+                </div>
+                <p style="margin-top: 2rem; font-size: 1.2rem; text-align: center;">
+                    Works in the space between the <strong>arrogance of science fact</strong> and the <strong>seriously playful imaginary of science fiction</strong>
+                </p>
+            </div>
+
+            <!-- Slide 4: Theoretical Framework -->
+            <div class="slide" data-notes="David Kirby introduced the concept of diegetic prototypes - these are fictional technologies that exist as real, functioning objects within a film's world. The key insight is that these aren't just props, they're prototypes that circulate knowledge and inspire real development. Time: 3 minutes.">
+                <h2>Theoretical Framework</h2>
+                <h3 style="color: var(--bass-red); margin-top: 2rem;">The Diegetic Prototype</h3>
+                <ul>
+                    <li>Technologies that exist as 'real' functioning objects within a story's world</li>
+                    <li>Not just props, but <strong>prototypes that circulate knowledge</strong></li>
+                    <li>Reduces anxiety and stimulates desire for potential technologies</li>
+                    <li>Creates a feedback loop between fiction and reality</li>
+                </ul>
+                <p style="margin-top: 2rem; font-style: italic; text-align: center;">
+                    — David A. Kirby, "Future is Now"<br>Social Studies of Science
+                </p>
+            </div>
+
+            <!-- Slide 5: Property Swapping -->
+            <div class="slide red-accent" data-notes="This is the heart of design fiction - the idea that fact and fiction can swap properties. Science fact becomes more imaginative, science fiction becomes more grounded. Bleecker argues that the real work of science happens in this in-between space. Time: 3 minutes.">
+                <h2>Fact/Fiction Property Swapping</h2>
+                <div class="quote">
+                    Design fiction happens when you tie together fact and fiction and play comfortably and happily in the between.
+                </div>
+                <div style="margin-top: 3rem; text-align: center;">
+                    <h3>Science Fact ⟷ Science Fiction</h3>
+                    <p style="font-size: 1.3rem; margin-top: 1rem;">
+                        Design fiction is somewhere in the space between the science of fact and the science of fiction, 
+                        which is where <span class="highlight">the science work all happens anyway</span>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 6: Minority Report - The Scene -->
+            <div class="slide" data-notes="Now we dive into the most famous example: Minority Report. This 2002 film featured Tom Cruise manipulating a gestural interface. What made it powerful wasn't the technology itself, but how naturally it was embedded in the social world of 2054. The consultant was John Underkoffler from MIT's Tangible Media Group. Time: 4 minutes.">
+                <h2>Case Study: Minority Report</h2>
+                <h3 style="margin-bottom: 2rem;">The Gesture Interface Scene</h3>
+                <div class="media-container">
+                    <img src="https://pplx-res.cloudinary.com/image/upload/v1755109064/pplx_project_search_images/833b59468fb85af6f5bc53ca506699f61cd6c928.png" alt="Minority Report gesture interface scene showing person manipulating holographic display" style="max-height: 400px; margin: 0 auto;">
+                </div>
+                <p style="margin-top: 1.5rem; font-size: 1.2rem;">
+                    Tom Cruise's character manipulates a database using <strong>orchestra conductor-like gestures</strong>
+                </p>
+            </div>
+
+            <!-- Slide 7: Minority Report - Why Stories Matter -->
+            <div class="slide" data-notes="This is crucial: Spielberg and his team didn't fetishize the technology. They focused on the rituals, the drama, the social context. The audience doesn't need to understand how it works - they need to understand how people use it in their daily work in 2054. This is what separates design fiction from tech demos. Time: 4 minutes.">
+                <h2>Why Stories Matter More Than Objects</h2>
+                <div class="quote">
+                    You don't fetishize the instrument; rather you emphasize the rituals and the drama — the social elements that stories are always about.
+                </div>
+                <div class="content-box" style="margin-top: 2rem;">
+                    <p><strong>The Lab-to-Cinema Pipeline:</strong></p>
+                    <ul>
+                        <li>John Underkoffler from MIT's Tangible Media Group consulted</li>
+                        <li>Three-day pre-production conference with forward-thinking experts</li>
+                        <li>Speculated about life in 2054</li>
+                        <li>Created compelling extrapolation into near future</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 8: Minority Report - Cultural Impact -->
+            <div class="slide" data-notes="The real power of Minority Report became clear after 2002. Every gesture interface that followed referenced it. John Underkoffler went on to create g-speak, a real working system in 2005. The fiction became a blueprint for reality. This is the circulation of knowledge that design fiction enables. Time: 3 minutes.">
+                <h2>Cultural Circulation &amp; Impact</h2>
+                <p style="font-size: 1.3rem; margin-bottom: 2rem;">
+                    The follow-on: <span class="highlight">more gesture interfaces</span>, each staking out Minority Report as a point of conception
+                </p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/b6YTQJVzwlI" title="John Underkoffler TED Talk - g-speak demonstration" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <p style="margin-top: 1rem; text-align: center;">
+                    <strong>g-speak System (2005)</strong> - Real-world prototype inspired by the film
+                </p>
+            </div>
+
+            <!-- Slide 9: Historical Precedents -->
+            <div class="slide red-accent" data-notes="Design fiction has deep roots. 2001: A Space Odyssey spent 4 years in production with 30+ technical experts from NASA. Star Trek's technical manual became early user-generated content. The Dark Knight raised ethical questions about surveillance. Each collapsed the boundary between fiction and reality. Time: 5 minutes.">
+                <h2>Historical Precedents</h2>
+                <div class="timeline-item">
+                    <h3>2001: A Space Odyssey (1968)</h3>
+                    <p>4 years production • 30+ NASA consultants • $10M budget</p>
+                    <p style="font-style: italic; margin-top: 0.5rem;">"Collapsed science fact with science fiction on the historical cusp of space travel"</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>Star Trek Technical Manual (1975)</h3>
+                    <p>Franz Joseph created detailed schematics and blueprints</p>
+                    <p style="font-style: italic; margin-top: 0.5rem;">"User-generated content before there was such a concept"</p>
+                </div>
+                <div class="timeline-item">
+                    <h3>The Dark Knight (2008)</h3>
+                    <p>Cell phone sonar surveillance system</p>
+                    <p style="font-style: italic; margin-top: 0.5rem;">"This is too much power for one person" - Ethical implications</p>
+                </div>
+            </div>
+
+            <!-- Slide 10: 2001 Visual -->
+            <div class="slide" data-notes="Here we see HAL 9000, perhaps the most famous AI in cinema. Kubrick's meticulous attention to detail created control panels that looked both futuristic and functional. The design was grounded in real aerospace engineering, making it believable. Time: 2 minutes.">
+                <h2>2001: A Space Odyssey</h2>
+                <div class="media-container">
+                    <img src="https://pplx-res.cloudinary.com/image/upload/v1758548146/pplx_project_search_images/882053a808d7e0e3b63c05528a3ec6ee0dc68663.png" alt="HAL 9000 computer eye and control panels from 2001: A Space Odyssey" style="max-height: 450px; margin: 0 auto;">
+                </div>
+                <p style="margin-top: 1.5rem; font-size: 1.2rem; text-align: center;">
+                    HAL 9000 - Where AI anxiety began
+                </p>
+            </div>
+
+            <!-- Slide 11: Near Future Laboratory Projects -->
+            <div class="slide" data-notes="Bleecker's own Near Future Laboratory created provocative design fictions. The Slow Messenger delivers messages character by character, slower for emotional content. The PlayStation Exhaustion Controller ties game stamina to real-world activity. These aren't products - they're conversation starters. Time: 4 minutes.">
+                <h2>Near Future Laboratory Projects</h2>
+                <div class="grid">
+                    <div class="grid-item">
+                        <h4>Slow Messenger</h4>
+                        <p>Messages arrive character-by-character. More emotionally charged = slower delivery. Challenges overwhelming communication practices.</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4>PlayStation Exhaustion Controller</h4>
+                        <p>Controls become less responsive as character tires. Energy comes from real-world activity monitoring.</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4>Calming Artifact</h4>
+                        <p>Emits soothing colors when held, but must be calmed first. Like worry beads for hectic modern lives.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: PlayStation Controller Visual -->
+            <div class="slide" data-notes="Here's a visual representation of controller modifications. The Exhaustion Controller questions the relationship between our physical bodies and our digital avatars. What if game characters got tired like we do? Time: 2 minutes.">
+                <h2>PlayStation Exhaustion Controller</h2>
+                <div class="media-container">
+                    <img src="https://pplx-res.cloudinary.com/image/upload/v1761627190/pplx_project_search_images/869484ad846d38f5db4e5907422da12bc4a9839d.png" alt="Modified PlayStation controller concept" style="max-height: 400px; margin: 0 auto;">
+                </div>
+                <p style="margin-top: 1.5rem; font-size: 1.2rem;">
+                    Questions the relationship between <span class="highlight">physical and digital embodiment</span>
+                </p>
+            </div>
+
+            <!-- Slide 13: Speculative Design Examples -->
+            <div class="slide red-accent" data-notes="Other designers have created compelling design fictions. Botanicalls lets plants call when they need water. The Blind Camera captures other people's photos from the same moment. Metalosis Maligna is a fake documentary about metal implant infections. Each probes anxieties and possibilities. Time: 4 minutes.">
+                <h2>Speculative Design Examples</h2>
+                <ul style="font-size: 1.2rem;">
+                    <li><strong>Botanicalls</strong> — Plants that call their owners when they need watering. Speculates on giving companion species communication capabilities.</li>
+                    <li><strong>Blind Camera</strong> (Sascha Pohflepp) — No lens, captures other people's photos taken at same moment. Explores distributed photography.</li>
+                    <li><strong>Metalosis Maligna</strong> (Floris Kaayk) — Fake documentary about metal implant infections. Probes anxieties about augmentation.</li>
+                    <li><strong>Lyddle End 2050</strong> (Russell Davies) — Model town reimagined with climate change and cultural transformation.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 14: Botanicalls Visual -->
+            <div class="slide" data-notes="Botanicalls is fully functional - the plant actually can call you. This is design fiction made real. It gives agency to non-human species, imagining a world where everything can communicate its needs. Time: 2 minutes.">
+                <h2>Botanicalls</h2>
+                <div class="media-container">
+                    <img src="https://pplx-res.cloudinary.com/image/upload/v1761627190/pplx_project_search_images/5befdacc740dfa16f17ee9ce660eaa7604a6949e.png" alt="Botanicalls plant with communication device" style="max-height: 450px; margin: 0 auto;">
+                </div>
+                <p style="margin-top: 1.5rem; font-size: 1.2rem; text-align: center;">
+                    A world where <span class="highlight">companion species are given communication capabilities</span>
+                </p>
+            </div>
+
+            <!-- Slide 15: On Circulation of Knowledge -->
+            <div class="slide" data-notes="This is one of Bleecker's most provocative claims. Science fact, for all its rigor, does a poor job of getting ideas to circulate. Papers sit behind paywalls. Science fiction - through films, novels, TV - enrolls millions of people in possible futures. Design fiction leverages this power. Time: 3 minutes.">
+                <h2>On Circulation of Knowledge</h2>
+                <div class="quote">
+                    For all of its efforts, and all of its chaste, modest and well-heeled demeanor, science fact does a horrible job of circulating knowledge.
+                </div>
+                <div style="margin-top: 3rem; text-align: center;">
+                    <h3 style="color: var(--bass-red);">Science Fiction Does It Better</h3>
+                    <p style="font-size: 1.3rem; margin-top: 1rem;">
+                        Science fiction <span class="highlight">circulates futures and enrolls people</span> in the possibilities
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 16: Timeline Chart -->
+            <div class="slide" data-notes="This timeline shows the evolution of design fiction from early cinema through contemporary speculative design. Notice how film and technology development have always been intertwined. Time: 3 minutes.">
+                <h2>Design Fiction Timeline</h2>
+                <div class="media-container">
+                    <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/51b3714c4253c0c1a89cbbc7d410a80f/6c02b232-1d4b-4767-a1af-35792c80193a/ee0a604e.png" alt="Timeline of Design Fiction Evolution from 1951 to 2009" style="max-height: 500px; margin: 0 auto;">
+                </div>
+            </div>
+
+            <!-- Slide 17: Design Fiction as Practice -->
+            <div class="slide red-accent" data-notes="To summarize the methodology: design fiction is hands-on, it operates in murky middle grounds, it's about probing and exploring. It rejects the idea that design must solve problems - sometimes it's about exploring different values and behaviors. Time: 4 minutes.">
+                <h2>Design Fiction as Practice</h2>
+                <div class="content-box">
+                    <h3>Key Principles:</h3>
+                    <ul style="margin-top: 1rem;">
+                        <li><strong>Make things that tell stories</strong> — Not products, but provocations</li>
+                        <li><strong>Embed in social contexts</strong> — The ritual matters more than the object</li>
+                        <li><strong>Emphasize materials &amp; imagination</strong> — Ideas take physical form</li>
+                        <li><strong>Create conversation pieces</strong> — Start discussions about possible futures</li>
+                    </ul>
+                </div>
+                <p style="margin-top: 2rem; font-size: 1.2rem; text-align: center;">
+                    "We don't design products... rather the product of <span class="highlight">active, thoughtful imaginations</span>"
+                </p>
+            </div>
+
+            <!-- Slide 18: Works Cited -->
+            <div class="slide" data-notes="Here are all our sources. Bleecker's original essay is available under Creative Commons. The key secondary source is David Kirby's work on diegetic prototypes. Recommended viewing includes Minority Report, 2001, and the g-speak demonstrations. Thank you for your attention! Time: 1 minute.">
+                <h2>Works Cited</h2>
+                <div style="max-width: 900px; text-align: left; margin: 2rem auto;">
+                    <div class="citation">
+                        <strong>Bleecker, Julian.</strong> "Design Fiction: A short essay on design, science, fact and fiction." 
+                        Near Future Laboratory, March 2009. <em>Creative Commons Attribution-Noncommercial No-Derivatives Works 3.0</em>
+                    </div>
+                    <div class="citation">
+                        <strong>Kirby, David A.</strong> "Future is Now: Diegetic Prototypes and the Role of Popular Films in Generating Real-World Technological Development." 
+                        <em>Social Studies of Science</em> (forthcoming at time of Bleecker essay)
+                    </div>
+                    <div class="citation">
+                        <strong>Video References:</strong><br>
+                        • Minority Report gesture scene: <a href="https://www.youtube.com/watch?v=33Raqx9sFbo" target="_blank" style="color: var(--bass-red);">YouTube</a><br>
+                        • John Underkoffler TED Talk (g-speak): <a href="https://www.youtube.com/watch?v=b6YTQJVzwlI" target="_blank" style="color: var(--bass-red);">YouTube</a><br>
+                        • John Whitney experiments: <a href="https://www.youtube.com/watch?v=jIv-EcX9tUs" target="_blank" style="color: var(--bass-red);">YouTube</a>
+                    </div>
+                    <div class="citation">
+                        <strong>Project References:</strong><br>
+                        • Botanicalls: <a href="http://www.botanicalls.com" target="_blank" style="color: var(--bass-red);">botanicalls.com</a><br>
+                        • Near Future Laboratory: <a href="http://www.nearfuturelaboratory.com" target="_blank" style="color: var(--bass-red);">nearfuturelaboratory.com</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+            <button class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+        </div>
+
+        <!-- Speaker Notes Panel -->
+        <div class="speaker-notes" id="speakerNotes">
+            <h4>Speaker Notes</h4>
+            <p id="notesContent"></p>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let notesVisible = false;
+
+        // DOM Elements
+        const slidesContainer = document.getElementById('slidesContainer');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const notesToggle = document.getElementById('notesToggle');
+        const speakerNotes = document.getElementById('speakerNotes');
+        const notesContent = document.getElementById('notesContent');
+
+        // Initialize
+        function init() {
+            updateSlide();
+            updateNotes();
+            setupEventListeners();
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Button clicks
+            prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+            nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+            notesToggle.addEventListener('click', toggleNotes);
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    goToSlide(currentSlide - 1);
+                } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    goToSlide(currentSlide + 1);
+                } else if (e.key === 'n' || e.key === 'N') {
+                    toggleNotes();
+                } else if (e.key === 'Home') {
+                    goToSlide(0);
+                } else if (e.key === 'End') {
+                    goToSlide(totalSlides - 1);
+                }
+            });
+
+            // Touch gestures
+            slidesContainer.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            slidesContainer.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+
+            // Mouse wheel (optional)
+            let wheelTimeout;
+            document.addEventListener('wheel', (e) => {
+                clearTimeout(wheelTimeout);
+                wheelTimeout = setTimeout(() => {
+                    if (e.deltaY > 0) {
+                        goToSlide(currentSlide + 1);
+                    } else if (e.deltaY < 0) {
+                        goToSlide(currentSlide - 1);
+                    }
+                }, 50);
+            }, { passive: true });
+        }
+
+        // Swipe Detection
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next slide
+                    goToSlide(currentSlide + 1);
+                } else {
+                    // Swipe right - previous slide
+                    goToSlide(currentSlide - 1);
+                }
+            }
+        }
+
+        // Navigate to Slide
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            currentSlide = index;
+            updateSlide();
+            updateNotes();
+        }
+
+        // Update Slide Display
+        function updateSlide() {
+            const offset = -currentSlide * 100;
+            slidesContainer.style.transform = `translateX(${offset}%)`;
+            
+            // Update progress bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update counter
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            
+            // Update button states
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+            
+            // Announce for screen readers
+            announceSlide();
+        }
+
+        // Update Speaker Notes
+        function updateNotes() {
+            const currentSlideElement = slides[currentSlide];
+            const notes = currentSlideElement.getAttribute('data-notes') || 'No notes available for this slide.';
+            notesContent.textContent = notes;
+        }
+
+        // Toggle Notes Panel
+        function toggleNotes() {
+            notesVisible = !notesVisible;
+            speakerNotes.classList.toggle('active', notesVisible);
+            notesToggle.textContent = notesVisible ? '✕' : '📝';
+        }
+
+        // Accessibility - Announce Slide
+        function announceSlide() {
+            const announcement = document.getElementById('slideAnnouncement') || createAnnouncement();
+            announcement.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+        }
+
+        function createAnnouncement() {
+            const div = document.createElement('div');
+            div.id = 'slideAnnouncement';
+            div.className = 'sr-only';
+            div.setAttribute('role', 'status');
+            div.setAttribute('aria-live', 'polite');
+            document.body.appendChild(div);
+            return div;
+        }
+
+        // Prevent default touch behaviors that might interfere
+        document.addEventListener('touchmove', (e) => {
+            // Allow scrolling within slides but prevent page-level scrolling
+            if (e.target.closest('.slide')) {
+                return;
+            }
+            e.preventDefault();
+        }, { passive: false });
+
+        // Initialize on load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Handle orientation change
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                updateSlide();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

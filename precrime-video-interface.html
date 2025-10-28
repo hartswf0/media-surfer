@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PRECRIME VIDEO INTERFACE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Courier New',monospace;background:#000;color:#4dd2ff;overflow:hidden;touch-action:none;}
+#video-workspace{position:fixed;width:100vw;height:100vh;background:#000;}
+.video-window{position:absolute;background:rgba(0,20,40,0.9);border:3px solid rgba(77,210,255,0.6);border-radius:12px;overflow:hidden;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);box-shadow:0 0 40px rgba(77,210,255,0.5);touch-action:none;}
+.video-window.active{border-color:#ff6b35;box-shadow:0 0 60px rgba(255,107,53,0.8);z-index:100;}
+.video-window video{width:100%;height:100%;object-fit:cover;pointer-events:none;}
+.video-header{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,rgba(0,20,40,0.95) 0%,transparent 100%);padding:12px 15px;z-index:10;font-size:0.8rem;color:#4dd2ff;}
+.precog-badge{background:rgba(77,210,255,0.3);border:1px solid #4dd2ff;padding:3px 8px;border-radius:4px;font-size:0.7rem;font-weight:bold;display:inline-block;margin-right:8px;}
+.precog-badge.agatha{background:rgba(255,107,53,0.3);border-color:#ff6b35;color:#ff6b35;}
+.precog-badge.arthur{background:rgba(77,210,255,0.3);border-color:#4dd2ff;color:#4dd2ff;}
+.precog-badge.dashiell{background:rgba(0,255,136,0.3);border-color:#00ff88;color:#00ff88;}
+.timeline-scrubber{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(0,20,40,0.95) 0%,transparent 100%);padding:15px;z-index:10;}
+.scrub-track{height:8px;background:rgba(77,210,255,0.2);border-radius:4px;position:relative;overflow:visible;cursor:ew-resize;}
+.scrub-progress{height:100%;background:linear-gradient(90deg,#4dd2ff,#00ff88);border-radius:4px;width:0%;transition:width 0.1s linear;}
+.scrub-handle{position:absolute;width:20px;height:20px;background:#ff6b35;border:2px solid #fff;border-radius:50%;top:-6px;left:0%;transform:translateX(-50%);cursor:grab;box-shadow:0 0 15px rgba(255,107,53,0.8);}
+.scrub-handle:active{cursor:grabbing;}
+.time-display{font-size:0.7rem;color:#8fdbff;margin-top:8px;display:flex;justify-content:space-between;}
+.gesture-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.9rem;color:rgba(77,210,255,0.6);text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity 0.3s;}
+.video-window:not(.active) .gesture-hint{opacity:1;}
+#hud{position:fixed;top:15px;left:15px;background:rgba(0,20,40,0.95);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:12px 15px;z-index:200;font-size:0.75rem;}
+.hud-line{margin:4px 0;}
+.zoom-controls{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:200;}
+.zoom-btn{width:50px;height:50px;background:rgba(0,20,40,0.95);border:2px solid rgba(77,210,255,0.6);border-radius:50%;color:#4dd2ff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;box-shadow:0 0 20px rgba(77,210,255,0.4);}
+.zoom-btn:hover,.zoom-btn:active{background:rgba(77,210,255,0.3);box-shadow:0 0 30px rgba(77,210,255,0.8);transform:scale(1.1);}
+.fragment-overlay{position:absolute;top:10%;left:10%;right:10%;background:rgba(255,107,53,0.95);border:2px solid #ff6b35;border-radius:8px;padding:12px;z-index:15;font-size:0.75rem;color:#fff;box-shadow:0 0 30px rgba(255,107,53,0.8);animation:fadeIn 0.5s;}
+@keyframes fadeIn{0%{opacity:0;transform:translateY(-10px);}100%{opacity:1;transform:translateY(0);}}
+.fragment-label{font-weight:bold;color:#ff6b35;background:#fff;padding:4px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;font-size:0.7rem;}
+.fragment-data{font-size:0.85rem;color:#fff;}
+#gesture-trail{position:fixed;width:100%;height:100%;pointer-events:none;z-index:150;}
+.trail-point{position:absolute;width:12px;height:12px;background:radial-gradient(circle,#4dd2ff 0%,transparent 70%);border-radius:50%;animation:trailFade 0.6s ease-out forwards;}
+@keyframes trailFade{to{opacity:0;transform:scale(2.5);}}
+#instructions{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,20,40,0.98);border:3px solid #4dd2ff;border-radius:15px;padding:30px;z-index:300;max-width:500px;text-align:center;}
+.inst-title{font-size:1.5rem;color:#4dd2ff;margin-bottom:20px;text-transform:uppercase;}
+.inst-list{text-align:left;font-size:0.85rem;color:#8fdbff;line-height:2;margin:20px 0;}
+.inst-list strong{color:#4dd2ff;}
+.start-btn{background:rgba(255,107,53,0.3);border:2px solid #ff6b35;color:#ff6b35;padding:12px 30px;border-radius:8px;cursor:pointer;font-family:'Courier New',monospace;font-size:1rem;margin-top:20px;transition:all 0.3s;}
+.start-btn:hover{background:rgba(255,107,53,0.5);box-shadow:0 0 30px rgba(255,107,53,0.8);}
+.hidden{display:none;}
+@media(max-width:768px){
+.video-window{border-width:2px;}
+#hud{font-size:0.7rem;padding:10px;}
+.zoom-btn{width:45px;height:45px;font-size:1.2rem;}
+}
+</style>
+</head>
+<body>
+<div id="video-workspace"></div>
+<canvas id="gesture-trail"></canvas>
+
+<div id="hud">
+<div style="font-size:1rem;color:#4dd2ff;margin-bottom:8px;font-weight:bold;">PRECRIME</div>
+<div class="hud-line">ACTIVE: <span style="color:#ff6b35;" id="active-window">NONE</span></div>
+<div class="hud-line">MODE: <span style="color:#00ff88;" id="mode-display">SPATIAL</span></div>
+<div class="hud-line">ZOOM: <span style="color:#4dd2ff;" id="zoom-level">100%</span></div>
+</div>
+
+<div class="zoom-controls">
+<div class="zoom-btn" onclick="zoomAll(1.2)">+</div>
+<div class="zoom-btn" onclick="zoomAll(0.8)">−</div>
+<div class="zoom-btn" onclick="resetLayout()" style="font-size:1rem;">⊙</div>
+</div>
+
+<div id="instructions">
+<div class="inst-title">◈ PRECRIME PROTOCOL ◈</div>
+<div class="inst-list">
+<strong>DESKTOP:</strong><br>
+• Click + drag to move videos<br>
+• Scroll to zoom individual videos<br>
+• Drag timeline scrubber to navigate<br>
+• Double-click to focus<br><br>
+<strong>MOBILE:</strong><br>
+• Tap + drag to move videos<br>
+• Pinch to zoom videos<br>
+• Swipe scrubber left/right<br>
+• Double-tap to focus
+</div>
+<button class="start-btn" onclick="startInvestigation()">BEGIN INVESTIGATION</button>
+</div>
+
+<script>
+const FILES=['upscale (3).mp4','video_15c93e952db04b1e8f339d7722f50704.mp4','video_279f04f7b4774739b1ac99cdbdc55105.mp4','video_452d34f6190d4a5998c640735e1df40b.mp4','video_4e67be4d149e4287be062e12e582d434.mp4','video_6246ea1b7d1e4c9d8ab7ab645216213c.mp4'];
+const PATH='TILTH INVESTIGATION/';
+const PRECOGS=['agatha','arthur','dashiell'];
+const FRAGMENTS=[
+{type:'location',label:'LOCATION',data:'SECTOR 7 WAREHOUSE'},
+{type:'time',label:'TIME',data:'23:47 HOURS'},
+{type:'victim',label:'VICTIM',data:'INVESTIGATOR_CHEN'}
+];
+
+let state={
+windows:[],
+activeWindow:null,
+dragging:null,
+dragOffset:{x:0,y:0},
+lastTouch:null,
+pinchDist:null,
+mode:'spatial'
+};
+
+function startInvestigation(){
+document.getElementById('instructions').classList.add('hidden');
+initWindows();
+}
+
+function initWindows(){
+const ws=document.getElementById('video-workspace');
+const windowConfigs=[
+{x:50,y:50,w:450,h:320,precog:'agatha',file:FILES[0]},
+{x:550,y:50,w:450,h:320,precog:'arthur',file:FILES[1]},
+{x:50,y:400,w:450,h:320,precog:'dashiell',file:FILES[2]}
+];
+
+windowConfigs.forEach((cfg,i)=>{
+const win=document.createElement('div');
+win.className='video-window';
+win.id='win'+i;
+win.style.left=cfg.x+'px';
+win.style.top=cfg.y+'px';
+win.style.width=cfg.w+'px';
+win.style.height=cfg.h+'px';
+
+win.innerHTML=`
+<div class="video-header">
+<span class="precog-badge ${cfg.precog}">◈ ${cfg.precog.toUpperCase()}</span>
+<span style="font-size:0.7rem;color:#8fdbff;">${cfg.file.substring(0,25)}...</span>
+</div>
+<video src="${PATH+cfg.file}" loop muted></video>
+<div class="timeline-scrubber">
+<div class="scrub-track" data-window="${i}">
+<div class="scrub-progress"></div>
+<div class="scrub-handle"></div>
+</div>
+<div class="time-display">
+<span class="current-time">00:00</span>
+<span class="total-time">--:--</span>
+</div>
+</div>
+<div class="gesture-hint">
+${window.innerWidth<768?'TAP + DRAG • PINCH ZOOM':'DRAG • SCROLL ZOOM'}
+</div>
+`;
+
+ws.appendChild(win);
+
+const video=win.querySelector('video');
+video.onloadedmetadata=()=>{
+const dur=video.duration;
+const m=Math.floor(dur/60);
+const s=Math.floor(dur%60);
+win.querySelector('.total-time').textContent=pad(m)+':'+pad(s);
+video.play();
+};
+
+// Movement
+win.onmousedown=win.ontouchstart=e=>startDrag(e,i);
+win.ondblclick=e=>focusWindow(i);
+
+// Zoom
+win.onwheel=e=>{
+e.preventDefault();
+const delta=e.deltaY>0?0.9:1.1;
+zoomWindow(i,delta);
+};
+
+// Timeline
+const track=win.querySelector('.scrub-track');
+const handle=win.querySelector('.scrub-handle');
+handle.onmousedown=handle.ontouchstart=e=>{
+e.stopPropagation();
+startScrub(e,i);
+};
+
+// Video time update
+video.ontimeupdate=()=>updateTimeline(i);
+
+// Store reference
+state.windows.push({el:win,video:video,x:cfg.x,y:cfg.y,w:cfg.w,h:cfg.h,scale:1,precog:cfg.precog});
+
+// Show fragment after delay
+if(i<FRAGMENTS.length){
+setTimeout(()=>showFragment(i),3000+i*2000);
+}
+});
+}
+
+function startDrag(e,winIndex){
+e.preventDefault();
+const win=state.windows[winIndex];
+state.activeWindow=winIndex;
+state.dragging=winIndex;
+updateHUD();
+
+const clientX=e.touches?e.touches[0].clientX:e.clientX;
+const clientY=e.touches?e.touches[0].clientY:e.clientY;
+
+state.dragOffset={
+x:clientX-win.x,
+y:clientY-win.y
+};
+
+// Touch pinch detection
+if(e.touches&&e.touches.length===2){
+state.pinchDist=getPinchDistance(e.touches);
+}
+
+win.el.classList.add('active');
+document.getElementById('active-window').textContent=win.precog.toUpperCase();
+state.mode='moving';
+document.getElementById('mode-display').textContent='MOVING';
+}
+
+function handleMove(e){
+if(state.dragging!==null){
+const win=state.windows[state.dragging];
+const clientX=e.touches?e.touches[0].clientX:e.clientX;
+const clientY=e.touches?e.touches[0].clientY:e.clientY;
+
+// Pinch zoom on mobile
+if(e.touches&&e.touches.length===2){
+const newDist=getPinchDistance(e.touches);
+if(state.pinchDist){
+const delta=newDist/state.pinchDist;
+zoomWindow(state.dragging,delta);
+state.pinchDist=newDist;
+state.mode='pinch-zoom';
+document.getElementById('mode-display').textContent='PINCH ZOOM';
+}
+return;
+}
+
+// Move window
+win.x=clientX-state.dragOffset.x;
+win.y=clientY-state.dragOffset.y;
+win.el.style.left=win.x+'px';
+win.el.style.top=win.y+'px';
+
+// Trail effect
+createTrail(clientX,clientY);
+}
+
+if(state.scrubbing!==null){
+const win=state.windows[state.scrubbing];
+const track=win.el.querySelector('.scrub-track');
+const rect=track.getBoundingClientRect();
+const clientX=e.touches?e.touches[0].clientX:e.clientX;
+const percent=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+win.video.currentTime=win.video.duration*percent;
+createTrail(clientX,e.touches?e.touches[0].clientY:e.clientY);
+}
+}
+
+function handleUp(){
+if(state.dragging!==null){
+state.windows.forEach(w=>w.el.classList.remove('active'));
+state.dragging=null;
+state.pinchDist=null;
+state.mode='spatial';
+document.getElementById('mode-display').textContent='SPATIAL';
+}
+if(state.scrubbing!==null){
+state.scrubbing=null;
+state.mode='spatial';
+document.getElementById('mode-display').textContent='SPATIAL';
+}
+}
+
+function startScrub(e,winIndex){
+e.stopPropagation();
+e.preventDefault();
+state.scrubbing=winIndex;
+state.mode='temporal';
+document.getElementById('mode-display').textContent='TEMPORAL';
+}
+
+function updateTimeline(winIndex){
+const win=state.windows[winIndex];
+const percent=(win.video.currentTime/win.video.duration)*100;
+win.el.querySelector('.scrub-progress').style.width=percent+'%';
+win.el.querySelector('.scrub-handle').style.left=percent+'%';
+const m=Math.floor(win.video.currentTime/60);
+const s=Math.floor(win.video.currentTime%60);
+win.el.querySelector('.current-time').textContent=pad(m)+':'+pad(s);
+}
+
+function zoomWindow(winIndex,delta){
+const win=state.windows[winIndex];
+win.scale*=delta;
+win.scale=Math.max(0.5,Math.min(2.5,win.scale));
+const newW=win.w*win.scale;
+const newH=win.h*win.scale;
+win.el.style.width=newW+'px';
+win.el.style.height=newH+'px';
+document.getElementById('zoom-level').textContent=Math.round(win.scale*100)+'%';
+}
+
+function zoomAll(delta){
+state.windows.forEach((_,i)=>zoomWindow(i,delta));
+}
+
+function focusWindow(winIndex){
+const win=state.windows[winIndex];
+win.x=window.innerWidth/2-win.w*win.scale/2;
+win.y=window.innerHeight/2-win.h*win.scale/2;
+win.el.style.left=win.x+'px';
+win.el.style.top=win.y+'px';
+zoomWindow(winIndex,1.5/win.scale);
+state.activeWindow=winIndex;
+updateHUD();
+}
+
+function resetLayout(){
+state.windows.forEach((win,i)=>{
+const cfg=[
+{x:50,y:50},{x:550,y:50},{x:50,y:400}
+][i];
+win.x=cfg.x;
+win.y=cfg.y;
+win.scale=1;
+win.el.style.left=cfg.x+'px';
+win.el.style.top=cfg.y+'px';
+win.el.style.width=win.w+'px';
+win.el.style.height=win.h+'px';
+});
+document.getElementById('zoom-level').textContent='100%';
+}
+
+function showFragment(winIndex){
+const win=state.windows[winIndex];
+const frag=FRAGMENTS[winIndex];
+if(!frag)return;
+
+const overlay=document.createElement('div');
+overlay.className='fragment-overlay';
+overlay.innerHTML=`
+<div class="fragment-label">${frag.label} FRAGMENT</div>
+<div class="fragment-data">${frag.data}</div>
+`;
+win.el.appendChild(overlay);
+
+setTimeout(()=>overlay.remove(),4000);
+}
+
+function getPinchDistance(touches){
+const dx=touches[0].clientX-touches[1].clientX;
+const dy=touches[0].clientY-touches[1].clientY;
+return Math.sqrt(dx*dx+dy*dy);
+}
+
+function createTrail(x,y){
+const trail=document.createElement('div');
+trail.className='trail-point';
+trail.style.left=x+'px';
+trail.style.top=y+'px';
+document.getElementById('gesture-trail').appendChild(trail);
+setTimeout(()=>trail.remove(),600);
+}
+
+function updateHUD(){
+const win=state.activeWindow!==null?state.windows[state.activeWindow]:null;
+document.getElementById('active-window').textContent=win?win.precog.toUpperCase():'NONE';
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+
+document.addEventListener('mousemove',handleMove);
+document.addEventListener('touchmove',handleMove,{passive:false});
+document.addEventListener('mouseup',handleUp);
+document.addEventListener('touchend',handleUp);
+</script>
+</body>
+</html>

@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speculative Media-Tech Analysis: Master Synthesis Framework</title>
+    <style>
+        /* Design System + Custom Variables */
+        :root {
+            --color-navy: #1a1a2e;
+            --color-blue: #0f4c81;
+            --color-orange: #ff6b35;
+            --color-cream: #f5f5f5;
+            --color-accent: #32b8c6;
+            --color-text-light: #ffffff;
+            --color-probable: #4ade80;
+            --color-plausible: #fbbf24;
+            --color-possible: #f87171;
+            
+            --font-family-base: "Helvetica Neue", Arial, sans-serif;
+            --font-family-heading: "Georgia", serif;
+            --space-16: 16px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background: var(--color-navy);
+            color: var(--color-cream);
+            overflow: hidden;
+            line-height: 1.6;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, var(--color-navy) 0%, #16213e 100%);
+        }
+
+        .slide.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .slide h1 {
+            font-family: var(--font-family-heading);
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--color-orange);
+            line-height: 1.2;
+        }
+
+        .slide h2 {
+            font-family: var(--font-family-heading);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--color-orange);
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .slide h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--color-cream);
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--color-accent);
+            margin-bottom: 15px;
+        }
+
+        .attribution {
+            font-size: 1.1rem;
+            color: rgba(245, 245, 245, 0.7);
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        /* Navigation */
+        .nav-instruction {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 107, 53, 0.2);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            border: 1px solid var(--color-orange);
+        }
+
+        .slide-indicators {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            background: rgba(26, 26, 46, 0.8);
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(245, 245, 245, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: var(--color-orange);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        /* Layout Grids */
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .column {
+            background: rgba(15, 76, 129, 0.2);
+            padding: 25px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(50, 184, 198, 0.3);
+        }
+
+        .column h4 {
+            color: var(--color-orange);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .column ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .column li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .column li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+        }
+
+        /* Case Study Layout */
+        .case-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border-left: 5px solid var(--color-orange);
+        }
+
+        .case-icon {
+            font-size: 4rem;
+        }
+
+        .case-title {
+            flex: 1;
+        }
+
+        .case-summary {
+            font-size: 1.2rem;
+            color: rgba(245, 245, 245, 0.9);
+        }
+
+        .case-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .case-section {
+            background: rgba(15, 76, 129, 0.15);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(50, 184, 198, 0.2);
+        }
+
+        .case-section h4 {
+            color: var(--color-accent);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .label {
+            font-weight: 600;
+            color: var(--color-orange);
+            display: block;
+            margin-top: 10px;
+        }
+
+        .counter-design-card {
+            background: rgba(26, 26, 46, 0.5);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 3px solid var(--color-accent);
+            transition: transform 0.2s ease;
+        }
+
+        .counter-design-card:hover {
+            transform: translateX(5px);
+            background: rgba(26, 26, 46, 0.7);
+        }
+
+        .counter-design-card h5 {
+            color: var(--color-orange);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .counter-design-card .position-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .position-probable {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--color-probable);
+            border: 1px solid var(--color-probable);
+        }
+
+        .position-plausible {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--color-plausible);
+            border: 1px solid var(--color-plausible);
+        }
+
+        .position-possible {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--color-possible);
+            border: 1px solid var(--color-possible);
+        }
+
+        .critical-questions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .question-box {
+            background: rgba(255, 107, 53, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--color-orange);
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* Methodology Flowchart */
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .flow-step {
+            background: linear-gradient(90deg, rgba(15, 76, 129, 0.3) 0%, rgba(50, 184, 198, 0.2) 100%);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border-left: 5px solid var(--color-accent);
+            position: relative;
+        }
+
+        .flow-step:after {
+            content: "↓";
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--color-accent);
+            font-size: 1.5rem;
+        }
+
+        .flow-step:last-child:after {
+            content: none;
+        }
+
+        .flow-step h4 {
+            color: var(--color-orange);
+            margin-bottom: 10px;
+        }
+
+        /* Counter-designs Showcase Grid */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .showcase-card {
+            background: rgba(15, 76, 129, 0.2);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(50, 184, 198, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .showcase-card h4 {
+            color: var(--color-orange);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .showcase-card .original {
+            font-size: 0.85rem;
+            color: rgba(245, 245, 245, 0.6);
+            margin-bottom: 10px;
+        }
+
+        /* References */
+        .references {
+            margin-top: 30px;
+        }
+
+        .reference-item {
+            background: rgba(15, 76, 129, 0.15);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 3px solid var(--color-accent);
+        }
+
+        .reference-item a {
+            color: var(--color-accent);
+            text-decoration: none;
+        }
+
+        .reference-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* Framework Diagram */
+        .framework-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            padding: 20px;
+        }
+
+        .framework-visual img {
+            max-width: 500px;
+            width: 100%;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--color-accent);
+        }
+
+        /* Case Study Images */
+        .case-image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            margin: 15px auto;
+            display: block;
+            border: 2px solid rgba(50, 184, 198, 0.3);
+        }
+
+        /* Conclusion Callout */
+        .callout {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 25px;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--color-orange);
+            margin: 20px 0;
+        }
+
+        .callout h3 {
+            color: var(--color-orange);
+            margin-bottom: 15px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+
+            .slide h1 {
+                font-size: 2rem;
+            }
+
+            .slide h2 {
+                font-size: 1.8rem;
+            }
+
+            .slide h3 {
+                font-size: 1.4rem;
+            }
+
+            .three-column,
+            .case-content,
+            .showcase-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .critical-questions {
+                grid-template-columns: 1fr;
+            }
+
+            .case-icon {
+                font-size: 2.5rem;
+            }
+
+            .nav-instruction {
+                font-size: 0.8rem;
+                padding: 8px 16px;
+                bottom: 70px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .slide {
+                position: relative;
+                opacity: 1 !important;
+                page-break-after: always;
+                height: auto;
+            }
+
+            .slide-indicators,
+            .nav-instruction {
+                display: none;
+            }
+        }
+
+        /* Mechanism Steps */
+        .mechanism-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .mechanism-list li {
+            background: rgba(26, 26, 46, 0.5);
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 3px solid var(--color-accent);
+            font-size: 0.95rem;
+        }
+
+        .mechanism-list li strong {
+            color: var(--color-orange);
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        small {
+            font-size: 0.85rem;
+            color: rgba(245, 245, 245, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active" id="slide-0">
+            <h1>SPECULATIVE MEDIA-TECH ANALYSIS</h1>
+            <div class="subtitle">Design Fiction × Speculative Design × Socio-Technical Frameworks</div>
+            <div class="attribution">Synthesizing Dunne &amp; Raby, Bleecker, and Media Affordance Theory</div>
+            
+            <div class="framework-visual">
+                <img src="https://pplx-res.cloudinary.com/image/upload/v1761627560/pplx_project_search_images/c52a0c6c8811a7b2cb760c756b0e8022d88fb709.png" alt="PPPP Futures Cone Diagram" />
+            </div>
+
+            <div class="callout">
+                <h3>A Master Synthesis Framework</h3>
+                <p><strong>Critical</strong> - Exposing power dynamics and questioning preferable futures</p>
+                <p><strong>Mechanistic</strong> - Tracing precise affordance → practice → experience chains</p>
+                <p><strong>Speculative</strong> - Using cases as catalysts for imagining alternatives</p>
+                <p><strong>Material</strong> - Grounded in observable design decisions and user practices</p>
+            </div>
+
+            <div class="nav-instruction">Swipe or use arrow keys to navigate →</div>
+        </div>
+
+        <!-- Slide 2: Framework Overview -->
+        <div class="slide" id="slide-1">
+            <h2>ANALYTICAL FRAMEWORK: THREE-PHASE INTEGRATION</h2>
+            
+            <div class="three-column">
+                <div class="column">
+                    <h4>FUTURES POSITIONING</h4>
+                    <p style="color: var(--color-accent); margin-bottom: 15px;">Dunne &amp; Raby PPPP Framework</p>
+                    <ul>
+                        <li><strong>PROBABLE:</strong> The likely default future</li>
+                        <li><strong>PLAUSIBLE:</strong> One scenario among many alternatives</li>
+                        <li><strong>POSSIBLE:</strong> Technically feasible but socially distant</li>
+                        <li><strong>PREFERABLE:</strong> Good for whom? Who decides?</li>
+                    </ul>
+                    <p style="margin-top: 20px; font-style: italic;">Questions ideology: What vision of "the good life" does this design encode?</p>
+                </div>
+
+                <div class="column">
+                    <h4>MECHANISM ANALYSIS</h4>
+                    <p style="color: var(--color-accent); margin-bottom: 15px;">Media-Tech Framework</p>
+                    <ul class="mechanism-list">
+                        <li><strong>1. EMISSION:</strong> Design feature releases signal</li>
+                        <li><strong>2. PERCEPTION:</strong> User interprets and responds</li>
+                        <li><strong>3. EXPECTATION UPDATE:</strong> Social norms shift</li>
+                        <li><strong>4. PRACTICE MODULATION:</strong> Behavior adapts</li>
+                        <li><strong>5. EXPERIENCE RECONFIGURATION:</strong> Reality transforms</li>
+                    </ul>
+                    <p style="margin-top: 20px; font-style: italic;">Traces power asymmetries and foreclosed alternatives</p>
+                </div>
+
+                <div class="column">
+                    <h4>SPECULATIVE REDESIGN</h4>
+                    <p style="color: var(--color-accent); margin-bottom: 15px;">Design Fiction Method</p>
+                    <ul>
+                        <li><strong>PROBABLE:</strong> Fits within existing market logic</li>
+                        <li><strong>PLAUSIBLE:</strong> Requires some value shifts</li>
+                        <li><strong>POSSIBLE:</strong> Demands systemic change</li>
+                    </ul>
+                    <p style="margin-top: 20px;"><strong>Purpose:</strong> Not prescriptive solutions, but material alternatives to catalyze debate about preferable futures</p>
+                </div>
+            </div>
+
+            <div class="callout mt-30">
+                <h3>Critical Questions This Framework Asks:</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                    <div>"Is this fixing the world OUT THERE or attitudes IN HERE?"</div>
+                    <div>"Does it treat wicked problems as solvable or open debate space?"</div>
+                    <div>"Does it narrow or expand social imagination?"</div>
+                    <div>"Is it a symptom of 'There Is No Alternative' thinking?"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Instagram Stories Case -->
+        <div class="slide" id="slide-2">
+            <div class="case-header">
+                <div class="case-icon">📸</div>
+                <div class="case-title">
+                    <h2>Instagram Stories 24-Hour Disappearance</h2>
+                    <div class="case-summary">Ephemeral content that naturalizes impermanence and accelerates production cycles</div>
+                </div>
+            </div>
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">The default future for casual social sharing</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Platform engagement metrics, casual sharers avoiding curation burden</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Contemplative sharing practices</li>
+                        <li>Permanent casual records</li>
+                        <li>Non-performative posting</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> 24-hour auto-deletion</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: Post without permanence, reduce curation anxiety<br>
+                    ✗ Constrains: Cannot retrieve after 24h (publicly)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Impermanence as default for casual communication</li>
+                        <li><strong>Problem Framing:</strong> "Over-curation creates posting anxiety"</li>
+                        <li><strong>Individualizes:</strong> Atomizes sharing into disposable moments</li>
+                        <li><strong>Marketizes:</strong> Converts attention into 24-hour engagement cycles</li>
+                        <li><strong>Temporal Colonization:</strong> Accelerates content production, colonizes idle sharing moments</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-plausible">PLAUSIBLE</div>
+                        <h5>Slow Stories</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>7-day visibility window</li>
+                            <li>Viewer names visible to poster</li>
+                            <li>No view count metrics</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Contemplative sharing over constant presence</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-possible">POSSIBLE</div>
+                        <h5>Commons Stories</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Collective story feeds curated by friend groups</li>
+                            <li>No individual metrics</li>
+                            <li>Shared authorship</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Collectivity over individual performance</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Does disappearance reduce anxiety or accelerate compulsion?"</div>
+                <div class="question-box">"Who benefits from ephemeral becoming the new normal?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 4: WhatsApp Read Receipts Case -->
+        <div class="slide" id="slide-3">
+            <div class="case-header">
+                <div class="case-icon">✓✓</div>
+                <div class="case-title">
+                    <h2>WhatsApp Read Receipts</h2>
+                    <div class="case-summary">Visibility indicators that compress response expectations and enforce always-on labor</div>
+                </div>
+            </div>
+
+            <img src="https://pplx-res.cloudinary.com/image/upload/v1761627560/pplx_project_search_images/48dfd70087e6a91a84b6f5a9e58dcd661af5722f.png" alt="WhatsApp Read Receipts" class="case-image" />
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">Default for synchronous communication expectations</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Coordination efficiency, managers monitoring availability</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Contemplative response time</li>
+                        <li>Asynchronous communication norms</li>
+                        <li>Right to disconnect</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> Read status visibility (blue checkmarks)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: Track message receipt, coordinate responses<br>
+                    ✗ Constrains: Cannot hide reading without global disable</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Constant availability as professional norm</li>
+                        <li><strong>Problem Framing:</strong> "Efficiency requires transparency"</li>
+                        <li><strong>Individualizes:</strong> Privatizes communication into dyadic accountability</li>
+                        <li><strong>Marketizes:</strong> Converts attention into measurable response-time units</li>
+                        <li><strong>Temporal:</strong> Compresses response expectations, enforces always-on</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-plausible">PLAUSIBLE</div>
+                        <h5>Slow Messenger</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>24-hour minimum delivery delay</li>
+                            <li>No read receipts</li>
+                            <li>Batch notifications twice daily</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Asynchronous thought over instant response</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-probable">PROBABLE</div>
+                        <h5>Ambiguous Receipts</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>"Delivered to vicinity" (not exact time)</li>
+                            <li>Fuzzy timing (4-hour windows)</li>
+                            <li>Optional precision for urgent contacts</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Accountability without surveillance</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Is visibility fixing communication or creating performance anxiety?"</div>
+                <div class="question-box">"What contemplative practices become impossible?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Zoom Gallery View Case -->
+        <div class="slide" id="slide-4">
+            <div class="case-header">
+                <div class="case-icon">🎥</div>
+                <div class="case-title">
+                    <h2>Zoom Gallery View</h2>
+                    <div class="case-summary">Panoptic grid layout that performs democratic presence while enabling surveillance</div>
+                </div>
+            </div>
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">Default remote work presence model</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Managers seeking visibility, platforms metrics, democratic illusion</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Audio-focused presence</li>
+                        <li>Rotating attention models</li>
+                        <li>Opt-out visibility</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> Grid-based equal visibility</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: See all participants, simulate co-presence<br>
+                    ✗ Constrains: Cannot hide without leaving context</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Constant facial visibility as professionalism</li>
+                        <li><strong>Problem Framing:</strong> "Remote work requires simulated in-person presence"</li>
+                        <li><strong>Individualizes:</strong> Atomizes teams into performance tiles</li>
+                        <li><strong>Marketizes:</strong> Converts face-time into measurable units</li>
+                        <li><strong>Temporal:</strong> Extends surveillance into domestic spaces</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-probable">PROBABLE</div>
+                        <h5>Audio-First Zoom</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Default audio-only meetings</li>
+                            <li>Opt-in video for specific moments</li>
+                            <li>No penalty for camera-off</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Cognitive presence over performative visibility</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-plausible">PLAUSIBLE</div>
+                        <h5>Rotating Spotlight</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>System rotates speaker every 5 minutes</li>
+                            <li>No manual selection</li>
+                            <li>Enforced equity</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Distributed attention over hierarchy</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Does gallery view create equity or new forms of surveillance?"</div>
+                <div class="question-box">"What domestic labor becomes visible and exploitable?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 6: TikTok Endless Scroll Case -->
+        <div class="slide" id="slide-5">
+            <div class="case-header">
+                <div class="case-icon">🔄</div>
+                <div class="case-title">
+                    <h2>TikTok Endless Scroll</h2>
+                    <div class="case-summary">Algorithmic infinite feed that colonizes attention through flow-state induction</div>
+                </div>
+            </div>
+
+            <img src="https://pplx-res.cloudinary.com/image/upload/v1760432639/pplx_project_search_images/10e396f9165d47251231dbde2dbaaa0e5336b4ac.png" alt="TikTok For You Page" class="case-image" />
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">Dominant content consumption paradigm</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Platform attention extraction, advertisers seeking exposure maximization</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Intentional consumption</li>
+                        <li>Boredom as productive state</li>
+                        <li>Finite sessions with natural endpoints</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> Infinite personalized algorithmic feed</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: Frictionless consumption, hyper-personalization<br>
+                    ✗ Constrains: No chronological view, limited algorithm control</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Algorithmic curation as superior to human choice</li>
+                        <li><strong>Problem Framing:</strong> "Humans need constant novelty"</li>
+                        <li><strong>Individualizes:</strong> Isolates users in personalized filter bubbles</li>
+                        <li><strong>Marketizes:</strong> Converts idle attention into advertising inventory</li>
+                        <li><strong>Temporal:</strong> Colonizes every idle moment</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-probable">PROBABLE</div>
+                        <h5>Finite TikTok</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>10 videos per session maximum</li>
+                            <li>24-hour cooldown between sessions</li>
+                            <li>No autoplay</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Intentional consumption over compulsion</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-possible">POSSIBLE</div>
+                        <h5>Collective Curation</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Friend circles curate weekly playlists</li>
+                            <li>No algorithm involvement</li>
+                            <li>Human recommendation trust</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Social bonds over machine optimization</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Does personalization serve users or extract maximum attention?"</div>
+                <div class="question-box">"What contemplative states become impossible when boredom is eliminated?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 7: LinkedIn Skill Endorsements Case -->
+        <div class="slide" id="slide-6">
+            <div class="case-header">
+                <div class="case-icon">👍</div>
+                <div class="case-title">
+                    <h2>LinkedIn Skill Endorsements</h2>
+                    <div class="case-summary">Gamified validation that converts professional expertise into clickable commodities</div>
+                </div>
+            </div>
+
+            <img src="https://pplx-res.cloudinary.com/image/upload/v1754723772/pplx_project_search_images/d7589568341d22d793c84c85fa05b8f093907acb.png" alt="LinkedIn Skills Section" class="case-image" />
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">Standard professional credentialing model</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Platform engagement loops, recruiters filtering efficiency</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Deep competence demonstration</li>
+                        <li>Collective standards</li>
+                        <li>Critical peer review</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> One-click skill validation</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: Quick social proof, visible credibility<br>
+                    ✗ Constrains: No verification, reciprocity pressure</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Skills as discrete countable units</li>
+                        <li><strong>Problem Framing:</strong> "Professional identity needs peer validation at scale"</li>
+                        <li><strong>Individualizes:</strong> Converts relationships into transactional clicks</li>
+                        <li><strong>Marketizes:</strong> Gamifies reputation as countable commodity</li>
+                        <li><strong>Temporal:</strong> Accelerates credentialing through casual endorsement</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-plausible">PLAUSIBLE</div>
+                        <h5>Portfolio-Based LinkedIn</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Replace endorsements with project artifacts</li>
+                            <li>Peer review required for validation</li>
+                            <li>Work samples over click counts</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Demonstrated competence over popularity</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-possible">POSSIBLE</div>
+                        <h5>Endorsement Cooperatives</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Industry guilds collectively validate skills</li>
+                            <li>Assessment-based certification</li>
+                            <li>Collective standards enforcement</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Professional integrity over individual gaming</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Does endorsement demonstrate competence or social capital?"</div>
+                <div class="question-box">"What forms of expertise resist quantification?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Slack Status Indicators Case -->
+        <div class="slide" id="slide-7">
+            <div class="case-header">
+                <div class="case-icon">🟢</div>
+                <div class="case-title">
+                    <h2>Slack Status Indicators</h2>
+                    <div class="case-summary">Real-time availability signals that enforce always-on work culture through mutual visibility</div>
+                </div>
+            </div>
+
+            <div class="case-content">
+                <div class="case-section">
+                    <h4>FUTURES POSITION</h4>
+                    <p><span class="label">Current Status:</span> <span class="position-badge position-probable">PROBABLE</span></p>
+                    <p style="margin-top: 10px;">Standard remote work availability model</p>
+                    
+                    <p><span class="label">Preferable For:</span></p>
+                    <p>Managers seeking surveillance, always-on culture enforcement</p>
+                    
+                    <p><span class="label">Foreclosed Alternatives:</span></p>
+                    <ul style="margin-top: 8px; font-size: 0.9rem;">
+                        <li>Right to disconnect</li>
+                        <li>Collective boundaries</li>
+                        <li>Asynchronous collaboration</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>HOW IT WORKS</h4>
+                    <p><span class="label">Key Affordance:</span> Real-time availability display (green dot)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Technical Layer:</strong></p>
+                    <p style="font-size: 0.9rem;">✓ Enables: Signal availability, coordinate real-time<br>
+                    ✗ Constrains: Auto-away after 10min, difficult to control</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Ideological Layer:</strong></p>
+                    <ul class="mechanism-list">
+                        <li><strong>Naturalizes:</strong> Constant availability as professionalism</li>
+                        <li><strong>Problem Framing:</strong> "Remote work requires real-time visibility"</li>
+                        <li><strong>Individualizes:</strong> Privatizes work rhythm into individual tracking</li>
+                        <li><strong>Marketizes:</strong> Converts presence into productivity proxy</li>
+                        <li><strong>Temporal:</strong> Extends workday through always-on expectations</li>
+                    </ul>
+                </div>
+
+                <div class="case-section">
+                    <h4>SPECULATIVE ALTERNATIVES</h4>
+                    
+                    <div class="counter-design-card">
+                        <div class="position-badge position-plausible">PLAUSIBLE</div>
+                        <h5>Solidarity Slack</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Team-wide status only (no individual tracking)</li>
+                            <li>Collective away hours enforced</li>
+                            <li>No green dot pressure</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Collective boundaries over surveillance</em></p>
+                    </div>
+
+                    <div class="counter-design-card">
+                        <div class="position-badge position-probable">PROBABLE</div>
+                        <h5>Scheduled Availability</h5>
+                        <p style="font-size: 0.85rem; margin-bottom: 8px;"><strong>Changed Affordances:</strong></p>
+                        <ul style="font-size: 0.85rem;">
+                            <li>Pre-scheduled availability windows</li>
+                            <li>No real-time status indicators</li>
+                            <li>Async-first culture</li>
+                        </ul>
+                        <p style="margin-top: 8px; color: var(--color-accent);"><em>Values: Planned coordination over constant responsiveness</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="critical-questions">
+                <div class="question-box">"Does real-time status improve coordination or create surveillance?"</div>
+                <div class="question-box">"What right to disconnect becomes impossible?"</div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Methodology Synthesis -->
+        <div class="slide" id="slide-8">
+            <h2>METHODOLOGY SYNTHESIS: HOW THE FRAMEWORK OPERATES</h2>
+            
+            <div class="flowchart">
+                <div class="flow-step">
+                    <h4>PHASE 1: SELECT CASE</h4>
+                    <p><strong>Criteria:</strong> High user scale + Ideological charge + Foreclosed alternatives</p>
+                    <p style="font-size: 0.9rem; margin-top: 8px;">Ask: What vision of "the good life" does this encode? What can no longer be imagined?</p>
+                </div>
+
+                <div class="flow-step">
+                    <h4>PHASE 2: POSITION IN FUTURES SPACE</h4>
+                    <p><strong>Framework:</strong> Dunne &amp; Raby PPPP (Probable, Plausible, Possible, Preferable)</p>
+                    <p style="font-size: 0.9rem; margin-top: 8px;">Ask: Preferable for whom? Who decided? What alternatives are foreclosed?</p>
+                </div>
+
+                <div class="flow-step">
+                    <h4>PHASE 3: DECOMPOSE AFFORDANCES</h4>
+                    <p><strong>Layers:</strong> Technical (action possibilities) + Ideological (naturalizations, problem framings)</p>
+                    <p style="font-size: 0.9rem; margin-top: 8px;">Ask: What does it enable/constrain? What does it naturalize? What does it individualize/marketize?</p>
+                </div>
+
+                <div class="flow-step">
+                    <h4>PHASE 4: TRACE MECHANISMS</h4>
+                    <p><strong>5-Step Chain:</strong></p>
+                    <ul class="mechanism-list" style="margin-top: 10px;">
+                        <li><strong>1. EMISSION:</strong> Design feature releases signal into environment</li>
+                        <li><strong>2. PERCEPTION:</strong> User interprets signal, initial response</li>
+                        <li><strong>3. EXPECTATION UPDATE:</strong> Social norms shift, old contracts revised</li>
+                        <li><strong>4. PRACTICE MODULATION:</strong> Behavior adapts to new affordance</li>
+                        <li><strong>5. EXPERIENCE RECONFIGURATION:</strong> Reality expands/contracts, futures foreclosed</li>
+                    </ul>
+                </div>
+
+                <div class="flow-step">
+                    <h4>PHASE 5: MAP ALTERNATIVES</h4>
+                    <p><strong>3 Counter-Designs per Case:</strong></p>
+                    <div style="display: flex; gap: 15px; margin-top: 10px;">
+                        <div style="flex: 1;"><span class="position-badge position-probable">PROBABLE</span><br><small>Fits existing market logic</small></div>
+                        <div style="flex: 1;"><span class="position-badge position-plausible">PLAUSIBLE</span><br><small>Requires value shifts</small></div>
+                        <div style="flex: 1;"><span class="position-badge position-possible">POSSIBLE</span><br><small>Demands systemic change</small></div>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <h4>PHASE 6: OPEN DEBATE</h4>
+                    <p><strong>Goal:</strong> Catalyze discussion about preferable futures, NOT prescribe solutions</p>
+                    <p style="font-size: 0.9rem; margin-top: 8px;">Design fiction as analysis: Use speculation to make alternatives believable and spark debate</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Counter-Designs Showcase -->
+        <div class="slide" id="slide-9">
+            <h2>COUNTER-DESIGNS SHOWCASE: 12 SPECULATIVE ALTERNATIVES</h2>
+            <p class="subtitle">From Incremental Reforms to Radical Reimaginings</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-card">
+                    <div class="position-badge position-plausible">PLAUSIBLE</div>
+                    <h4>Slow Stories</h4>
+                    <p class="original">Original: Instagram Stories</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> 7-day visibility, no metrics</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Contemplative sharing</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-possible">POSSIBLE</div>
+                    <h4>Commons Stories</h4>
+                    <p class="original">Original: Instagram Stories</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Collective curation, shared authorship</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Collectivity over performance</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-plausible">PLAUSIBLE</div>
+                    <h4>Slow Messenger</h4>
+                    <p class="original">Original: WhatsApp Read Receipts</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> 24h delay, batch notifications</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Asynchronous thought</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-probable">PROBABLE</div>
+                    <h4>Ambiguous Receipts</h4>
+                    <p class="original">Original: WhatsApp Read Receipts</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Fuzzy timing, optional precision</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Accountability without surveillance</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-probable">PROBABLE</div>
+                    <h4>Audio-First Zoom</h4>
+                    <p class="original">Original: Zoom Gallery View</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Default audio-only, opt-in video</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Cognitive presence</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-plausible">PLAUSIBLE</div>
+                    <h4>Rotating Spotlight</h4>
+                    <p class="original">Original: Zoom Gallery View</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> System-enforced rotation</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Distributed attention</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-probable">PROBABLE</div>
+                    <h4>Finite TikTok</h4>
+                    <p class="original">Original: TikTok Endless Scroll</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> 10 videos max, 24h cooldown</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Intentional consumption</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-possible">POSSIBLE</div>
+                    <h4>Collective Curation</h4>
+                    <p class="original">Original: TikTok Endless Scroll</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Friend playlists, no algorithm</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Social bonds over AI</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-plausible">PLAUSIBLE</div>
+                    <h4>Portfolio-Based LinkedIn</h4>
+                    <p class="original">Original: LinkedIn Endorsements</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Work samples, peer review</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Demonstrated competence</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-possible">POSSIBLE</div>
+                    <h4>Endorsement Cooperatives</h4>
+                    <p class="original">Original: LinkedIn Endorsements</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Guild-based certification</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Professional integrity</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-plausible">PLAUSIBLE</div>
+                    <h4>Solidarity Slack</h4>
+                    <p class="original">Original: Slack Status</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Team-wide status only</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Collective boundaries</p>
+                </div>
+
+                <div class="showcase-card">
+                    <div class="position-badge position-probable">PROBABLE</div>
+                    <h4>Scheduled Availability</h4>
+                    <p class="original">Original: Slack Status</p>
+                    <p style="font-size: 0.9rem;"><strong>Key Change:</strong> Pre-scheduled windows</p>
+                    <p style="font-size: 0.85rem; color: var(--color-accent); margin-top: 8px;">Values: Planned coordination</p>
+                </div>
+            </div>
+
+            <div class="callout mt-30">
+                <p style="text-align: center; font-size: 1.1rem;"><strong>These alternatives demonstrate the range from incremental reforms to radical reimaginings.</strong></p>
+                <p style="text-align: center; margin-top: 10px;">The goal is not to prescribe "the solution" but to catalyze debate about whose preferable future we're building.</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Conclusion -->
+        <div class="slide" id="slide-10">
+            <h2>CONCLUSION: DESIGN FICTION AS CRITICAL ANALYSIS</h2>
+
+            <div class="callout">
+                <h3>This Framework Achieves:</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                    <div>
+                        <h4 style="color: var(--color-orange);">✓ DESCRIPTIVE RIGOR</h4>
+                        <p>Traces precise affordance → practice → experience mechanisms with empirical grounding</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--color-orange);">✓ CRITICAL DEPTH</h4>
+                        <p>Exposes hidden ideologies, power asymmetries, and foreclosed alternatives</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--color-orange);">✓ SPECULATIVE IMAGINATION</h4>
+                        <p>Proposes concrete counter-designs that make alternatives believable and debatable</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--color-orange);">✓ PLURALIST ETHICS</h4>
+                        <p>Enables dissensus and debate rather than prescribing universal solutions</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout mt-30" style="background: rgba(50, 184, 198, 0.15); border-color: var(--color-accent);">
+                <h3 style="color: var(--color-accent);">CALL TO ACTION: Use Speculation to Catalyze Debate</h3>
+                <p style="font-size: 1.2rem; margin-top: 15px;">"Not prediction, but possibility. Not solutions, but starting points."</p>
+                <p style="margin-top: 15px;">Design fiction serves as analysis by making the constructed nature of our current defaults visible and imagining material alternatives that open space for debate about preferable futures.</p>
+                <p style="margin-top: 15px; font-style: italic;">The question is never "What will the future be?" but "Whose preferable future are we building, and what alternatives have we foreclosed?"</p>
+            </div>
+
+            <div class="references">
+                <h3>Key References</h3>
+                <div class="reference-item">
+                    <p><strong>Dunne, A. &amp; Raby, F. (2013).</strong> Speculative Everything: Design, Fiction, and Social Dreaming. MIT Press.</p>
+                    <a href="https://readings.design/PDF/speculative-everything.pdf" target="_blank">https://readings.design/PDF/speculative-everything.pdf</a>
+                </div>
+                <div class="reference-item">
+                    <p><strong>Bleecker, J. (2009).</strong> Design Fiction: A Short Essay on Design, Science, Fact and Fiction. Near Future Laboratory.</p>
+                    <a href="http://drbfw5wfjlxon.cloudfront.net/writing/DesignFiction_WebEdition.pdf" target="_blank">http://drbfw5wfjlxon.cloudfront.net/writing/DesignFiction_WebEdition.pdf</a>
+                </div>
+                <div class="reference-item">
+                    <p><strong>Hutchby, I. (2001).</strong> Technologies, Texts and Affordances. Sociology, 35(2), 441-456.</p>
+                    <a href="https://journals.sagepub.com/doi/10.1177/S0038038501000219" target="_blank">https://journals.sagepub.com/doi/10.1177/S0038038501000219</a>
+                </div>
+                <div class="reference-item">
+                    <p><strong>Nagy, P. &amp; Neff, G. (2015).</strong> Imagined Affordance: Reconstructing a Keyword for Communication Theory. Social Media + Society, 1(2).</p>
+                    <a href="https://journals.sagepub.com/doi/full/10.1177/2056305115603385" target="_blank">https://journals.sagepub.com/doi/full/10.1177/2056305115603385</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-indicators" id="indicators"></div>
+
+    <script>
+        // Presentation State
+        let currentSlide = 0;
+        const totalSlides = 11;
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        // Initialize
+        function init() {
+            createIndicators();
+            updateSlide();
+            attachEventListeners();
+        }
+
+        // Create slide indicators
+        function createIndicators() {
+            const indicatorsContainer = document.getElementById('indicators');
+            for (let i = 0; i < totalSlides; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator';
+                indicator.addEventListener('click', () => goToSlide(i));
+                indicatorsContainer.appendChild(indicator);
+            }
+        }
+
+        // Update slide display
+        function updateSlide() {
+            // Hide all slides
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(slide => slide.classList.remove('active'));
+
+            // Show current slide
+            const currentSlideElement = document.getElementById(`slide-${currentSlide}`);
+            if (currentSlideElement) {
+                currentSlideElement.classList.add('active');
+                currentSlideElement.scrollTop = 0;
+            }
+
+            // Update indicators
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach((indicator, index) => {
+                if (index === currentSlide) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+        }
+
+        // Navigation functions
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        // Event Listeners
+        function attachEventListeners() {
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    prevSlide();
+                }
+            });
+
+            // Touch navigation
+            const container = document.querySelector('.presentation-container');
+            
+            container.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            container.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+
+            // Mouse drag navigation (optional)
+            let mouseStartX = 0;
+            let isDragging = false;
+
+            container.addEventListener('mousedown', (e) => {
+                mouseStartX = e.screenX;
+                isDragging = true;
+            });
+
+            container.addEventListener('mouseup', (e) => {
+                if (isDragging) {
+                    const mouseEndX = e.screenX;
+                    const diff = mouseStartX - mouseEndX;
+                    if (Math.abs(diff) > 50) {
+                        if (diff > 0) {
+                            nextSlide();
+                        } else {
+                            prevSlide();
+                        }
+                    }
+                    isDragging = false;
+                }
+            });
+        }
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next slide
+                    nextSlide();
+                } else {
+                    // Swipe right - previous slide
+                    prevSlide();
+                }
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

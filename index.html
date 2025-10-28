@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDIA SURFER / INDEX</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #000;
+    color: #00ff00;
+    overflow-x: hidden;
+    cursor: crosshair;
+}
+
+#container {
+    width: 100vw;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at center, #001a00 0%, #000000 100%);
+    padding: 20px;
+}
+
+header {
+    border: 1px solid #00ff00;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+}
+
+h1 {
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px #00ff00;
+}
+
+.status {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    margin-top: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.module {
+    border: 1px solid #00ff00;
+    background: rgba(0, 20, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.module:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+    border-color: #00ff00;
+}
+
+.preview {
+    width: 100%;
+    height: 200px;
+    border: none;
+    pointer-events: none;
+    filter: brightness(0.7) contrast(1.2);
+    display: block;
+}
+
+.info {
+    padding: 10px;
+    border-top: 1px solid #00ff00;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.title {
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+.title:hover {
+    text-shadow: 0 0 5px #00ff00;
+}
+
+.path {
+    font-size: 0.65rem;
+    opacity: 0.5;
+    font-family: monospace;
+}
+
+.cat {
+    font-size: 0.7rem;
+    border: 1px solid #00ff00;
+    padding: 8px 12px;
+    margin: 20px 0 10px 0;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+footer {
+    border-top: 1px solid #00ff00;
+    padding: 15px;
+    text-align: center;
+    font-size: 0.7rem;
+    opacity: 0.5;
+    margin-top: 30px;
+}
+
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .preview {
+        height: 150px;
+    }
+    
+    h1 {
+        font-size: 1.2rem;
+    }
+}
+</style>
+</head>
+<body>
+<div id="container">
+
+<header>
+<h1>MEDIA SURFER / INDEX</h1>
+<div class="status">◈ 15 MODULES LOADED ◈ GITHUB: hartswf0/media-surfer ◈</div>
+</header>
+
+<div class="cat">SPECULATIVE LEDGER SYSTEMS</div>
+<div class="grid">
+
+<div class="module" onclick="window.location='SPECULATIVE-LEDGER-FULL.html'">
+<iframe src="SPECULATIVE-LEDGER-FULL.html" class="preview"></iframe>
+<div class="info">
+<div class="title">SPECULATIVE-LEDGER-FULL</div>
+<div class="path">45-slide framework / living ledger</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='speculative-ledger-complete.html'">
+<iframe src="speculative-ledger-complete.html" class="preview"></iframe>
+<div class="info">
+<div class="title">SPECULATIVE-LEDGER-COMPLETE</div>
+<div class="path">21-slide visual archive</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='evolutionary-ledgers-presentation.html'">
+<iframe src="evolutionary-ledgers-presentation.html" class="preview"></iframe>
+<div class="info">
+<div class="title">EVOLUTIONARY-LEDGERS-PRESENTATION</div>
+<div class="path">self-tracking interactive</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='speculative-ledger-v2.html'">
+<iframe src="speculative-ledger-v2.html" class="preview"></iframe>
+<div class="info">
+<div class="title">SPECULATIVE-LEDGER-V2</div>
+<div class="path">dev build</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='speculative ledger/2400 Future Final 68d8210df4ea405996f6926356343c83.html'">
+<iframe src="speculative ledger/2400 Future Final 68d8210df4ea405996f6926356343c83.html" class="preview"></iframe>
+<div class="info">
+<div class="title">2400-FUTURE-FINAL</div>
+<div class="path">source archive</div>
+</div>
+</div>
+
+</div>
+
+<div class="cat">PRECRIME & TILTH APPARATUS</div>
+<div class="grid">
+
+<div class="module" onclick="window.location='precrime-apparatus.html'">
+<iframe src="precrime-apparatus.html" class="preview"></iframe>
+<div class="info">
+<div class="title">PRECRIME-APPARATUS</div>
+<div class="path">predictive interface</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='precrime-apparatus-00.html'">
+<iframe src="precrime-apparatus-00.html" class="preview"></iframe>
+<div class="info">
+<div class="title">PRECRIME-APPARATUS-00</div>
+<div class="path">prototype</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='precrime-tilth.html'">
+<iframe src="precrime-tilth.html" class="preview"></iframe>
+<div class="info">
+<div class="title">PRECRIME-TILTH</div>
+<div class="path">hybrid investigation</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='precrime-video-interface.html'">
+<iframe src="precrime-video-interface.html" class="preview"></iframe>
+<div class="info">
+<div class="title">PRECRIME-VIDEO-INTERFACE</div>
+<div class="path">temporal navigation</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='tilth-apparatus.html'">
+<iframe src="tilth-apparatus.html" class="preview"></iframe>
+<div class="info">
+<div class="title">TILTH-APPARATUS</div>
+<div class="path">evidence analysis</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='tilth-scrubber.html'">
+<iframe src="tilth-scrubber.html" class="preview"></iframe>
+<div class="info">
+<div class="title">TILTH-SCRUBBER</div>
+<div class="path">frame scrubber</div>
+</div>
+</div>
+
+</div>
+
+<div class="cat">DESIGN FICTION</div>
+<div class="grid">
+
+<div class="module" onclick="window.location='index-7.html'">
+<iframe src="index-7.html" class="preview"></iframe>
+<div class="info">
+<div class="title">INDEX-7</div>
+<div class="path">saul bass / design fiction</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='design-fiction-presentation/index.html'">
+<iframe src="design-fiction-presentation/index.html" class="preview"></iframe>
+<div class="info">
+<div class="title">DESIGN-FICTION-PRESENTATION</div>
+<div class="path">methodology</div>
+</div>
+</div>
+
+<div class="module" onclick="window.location='presentation.html'">
+<iframe src="presentation.html" class="preview"></iframe>
+<div class="info">
+<div class="title">PRESENTATION</div>
+<div class="path">base template</div>
+</div>
+</div>
+
+</div>
+
+<div class="cat">SPECULATIVE MEDIA TECH</div>
+<div class="grid">
+
+<div class="module" onclick="window.location='speculative-media-tech/index.html'">
+<iframe src="speculative-media-tech/index.html" class="preview"></iframe>
+<div class="info">
+<div class="title">SPECULATIVE-MEDIA-TECH</div>
+<div class="path">experimental hub</div>
+</div>
+</div>
+
+</div>
+
+<footer>
+MEDIA SURFER :: 15 MODULES :: github.com/hartswf0/media-surfer
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,260 @@
+{
+  "case_1": {
+    "name": "Instagram Stories 24-Hour Disappearance",
+    "futures_positioning": {
+      "probable": "Default ephemeral sharing format for casual updates",
+      "plausible": "One model among several (permanent posts, ephemeral stories, direct messages)",
+      "possible": "Technically feasible ephemeral content",
+      "preferable_for": "Platform (engagement metrics), casual sharers (low stakes)",
+      "fantasy_elements": "Myth of true deletion (archived by platform)"
+    },
+    "affordances": [
+      {
+        "name": "24-hour auto-deletion",
+        "technical": {
+          "action_possibilities": "Post without permanence, share ephemeral moments",
+          "constraints": "Cannot retrieve after 24h (publicly), archive accessible to creator",
+          "capabilities": "Temporary visibility, reduced curation pressure"
+        },
+        "ideological": {
+          "naturalization": "Impermanence as default for casual communication",
+          "problem_framing": "Over-curation and profile management burden",
+          "individualization": "Atomizes sharing into disposable moments",
+          "marketization": "Converts attention into 24-hour engagement cycles",
+          "temporal_orientation": "Accelerates content production, manages decline of permanent posting"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Slow Stories",
+        "position": "Plausible alternative",
+        "changes": "7-day visibility, viewer names visible to poster, no view metrics",
+        "values": "Contemplative sharing over constant presence",
+        "stakeholders": "Users seeking depth over breadth"
+      },
+      {
+        "name": "Commons Stories",
+        "position": "Possible alternative",
+        "changes": "Collective story feeds curated by friend groups, no individual metrics",
+        "values": "Collectivity over individual performance",
+        "stakeholders": "Communities prioritizing solidarity"
+      }
+    ]
+  },
+  "case_2": {
+    "name": "WhatsApp Read Receipts (Blue Checkmarks)",
+    "futures_positioning": {
+      "probable": "Standard messaging visibility feature across platforms",
+      "plausible": "One option in spectrum from invisible to hyper-visible",
+      "possible": "Technically simple signal transmission",
+      "preferable_for": "Coordination efficiency, managers monitoring availability",
+      "fantasy_elements": "Myth that visibility equals accountability"
+    },
+    "affordances": [
+      {
+        "name": "Read status visibility",
+        "technical": {
+          "action_possibilities": "See when messages are read, track response time",
+          "constraints": "Cannot hide reading without disabling feature entirely",
+          "capabilities": "Asymmetric visibility, obligation signaling"
+        },
+        "ideological": {
+          "naturalization": "Constant availability and immediate response as norm",
+          "problem_framing": "Communication efficiency requires transparency",
+          "individualization": "Privatizes communication into dyadic accountability",
+          "marketization": "Converts attention into measurable units",
+          "temporal_orientation": "Compresses response-time expectations, accelerates always-on labor"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Slow Messenger",
+        "position": "Plausible alternative",
+        "changes": "24-hour minimum delivery delay, no read receipts, batch notifications",
+        "values": "Asynchronous thought over instant response",
+        "stakeholders": "Knowledge workers protecting contemplative time"
+      },
+      {
+        "name": "Ambiguous Receipts",
+        "position": "Probable alternative",
+        "changes": "Receipts show 'delivered to vicinity' (not specific time), fuzzy timing",
+        "values": "Accountability without surveillance",
+        "stakeholders": "Users balancing coordination and autonomy"
+      }
+    ]
+  },
+  "case_3": {
+    "name": "Zoom Gallery View",
+    "futures_positioning": {
+      "probable": "Default video conferencing interface for distributed teams",
+      "plausible": "One option among speaker view, focus modes, avatars",
+      "possible": "Grid-based multi-stream video technically feasible",
+      "preferable_for": "Managers (visibility), platform (engagement metrics), democratic illusion",
+      "fantasy_elements": "Myth of equal presence (ignores bandwidth, hardware inequality)"
+    },
+    "affordances": [
+      {
+        "name": "Grid-based equal visibility",
+        "technical": {
+          "action_possibilities": "See all participants simultaneously, be seen by all",
+          "constraints": "Cannot hide without 'leaving' meeting context",
+          "capabilities": "Panoptic mutual visibility, performative presence"
+        },
+        "ideological": {
+          "naturalization": "Constant visibility as professionalism",
+          "problem_framing": "Remote work requires simulated co-presence",
+          "individualization": "Atomizes team into individual performance tiles",
+          "marketization": "Converts face-time into measurable presence units",
+          "temporal_orientation": "Extends surveillance into domestic spaces, enforces synchronous presence"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Audio-First Zoom",
+        "position": "Probable alternative",
+        "changes": "Default audio-only, opt-in video for specific moments",
+        "values": "Cognitive presence over performative visibility",
+        "stakeholders": "Knowledge workers with video fatigue"
+      },
+      {
+        "name": "Rotating Spotlight",
+        "position": "Plausible alternative",
+        "changes": "System rotates spotlight every 5 minutes, no manual speaker selection",
+        "values": "Enforced equity over dominance hierarchies",
+        "stakeholders": "Marginalized voices in hierarchical organizations"
+      }
+    ]
+  },
+  "case_4": {
+    "name": "TikTok Endless Scroll Algorithm",
+    "futures_positioning": {
+      "probable": "Dominant content discovery paradigm across platforms",
+      "plausible": "One model among curated feeds, chronological timelines, finite sessions",
+      "possible": "AI-driven infinite personalization technically achievable",
+      "preferable_for": "Platform (attention extraction), advertisers (exposure time)",
+      "fantasy_elements": "Myth of choice (algorithm determines experience)"
+    },
+    "affordances": [
+      {
+        "name": "Infinite personalized feed",
+        "technical": {
+          "action_possibilities": "Swipe infinitely, consume tailored content, minimal friction",
+          "constraints": "Cannot see chronological network, limited control over recommendations",
+          "capabilities": "Frictionless consumption, flow-state induction"
+        },
+        "ideological": {
+          "naturalization": "Algorithmic curation as superior to human choice",
+          "problem_framing": "Boredom requires constant novelty injection",
+          "individualization": "Isolates users in personalized filter bubbles",
+          "marketization": "Converts attention into advertising inventory",
+          "temporal_orientation": "Colonizes all idle time, eliminates boredom as productive state"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Finite TikTok",
+        "position": "Probable alternative",
+        "changes": "10 videos per session, 24-hour cooldown, no autoplay",
+        "values": "Intentional consumption over compulsion",
+        "stakeholders": "Users seeking control over attention"
+      },
+      {
+        "name": "Collective Curation",
+        "position": "Possible alternative",
+        "changes": "Friend circles curate weekly playlists for each other, no algorithm",
+        "values": "Human recommendation over machine optimization",
+        "stakeholders": "Communities prioritizing social bonds"
+      }
+    ]
+  },
+  "case_5": {
+    "name": "LinkedIn Skill Endorsements",
+    "futures_positioning": {
+      "probable": "Standard professional validation mechanism",
+      "plausible": "One model among portfolios, references, credentials",
+      "possible": "Social proof aggregation technically simple",
+      "preferable_for": "Platform (engagement loops), recruiters (filtering efficiency)",
+      "fantasy_elements": "Myth that quantity equals expertise"
+    },
+    "affordances": [
+      {
+        "name": "One-click skill validation",
+        "technical": {
+          "action_possibilities": "Endorse with one click, request endorsements, display count",
+          "constraints": "No verification of actual competence, reciprocity pressure",
+          "capabilities": "Gamified professional identity, social proof accumulation"
+        },
+        "ideological": {
+          "naturalization": "Skills as discrete, countable units",
+          "problem_framing": "Professional identity requires peer validation",
+          "individualization": "Converts professional relationships into transactional exchanges",
+          "marketization": "Gamifies professional reputation as clickable commodity",
+          "temporal_orientation": "Accelerates credentialing through casual endorsement"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Portfolio-Based LinkedIn",
+        "position": "Plausible alternative",
+        "changes": "Replace endorsements with project artifacts, peer review required",
+        "values": "Demonstrated competence over social popularity",
+        "stakeholders": "Professionals with deep expertise"
+      },
+      {
+        "name": "Endorsement Cooperatives",
+        "position": "Possible alternative",
+        "changes": "Industry guilds collectively validate member skills through assessment",
+        "values": "Collective standards over individual gaming",
+        "stakeholders": "Professional communities seeking integrity"
+      }
+    ]
+  },
+  "case_6": {
+    "name": "Slack Status Indicators",
+    "futures_positioning": {
+      "probable": "Standard workplace presence signaling",
+      "plausible": "One model among invisible, scheduled, ambient indicators",
+      "possible": "Real-time activity tracking technically trivial",
+      "preferable_for": "Managers (surveillance), always-on culture enforcers",
+      "fantasy_elements": "Myth that green dot equals productivity"
+    },
+    "affordances": [
+      {
+        "name": "Real-time availability display",
+        "technical": {
+          "action_possibilities": "Signal availability, see others' status, auto-away after 10 minutes",
+          "constraints": "Cannot fully control status without workarounds",
+          "capabilities": "Mutual visibility, availability tracking, obligation signaling"
+        },
+        "ideological": {
+          "naturalization": "Constant availability as professional norm",
+          "problem_framing": "Remote work requires visibility mechanisms",
+          "individualization": "Privatizes work into individual availability units",
+          "marketization": "Converts presence into productivity metric",
+          "temporal_orientation": "Extends workday through always-on visibility expectations"
+        }
+      }
+    ],
+    "counter_designs": [
+      {
+        "name": "Solidarity Slack",
+        "position": "Plausible alternative",
+        "changes": "Team-wide status only, no individual tracking, collective away hours",
+        "values": "Collective boundaries over individual surveillance",
+        "stakeholders": "Workers seeking protection from monitoring"
+      },
+      {
+        "name": "Scheduled Availability",
+        "position": "Probable alternative",
+        "changes": "Pre-scheduled availability windows, no real-time status, async default",
+        "values": "Planned coordination over constant responsiveness",
+        "stakeholders": "Knowledge workers protecting deep work"
+      }
+    ]
+  }
+}

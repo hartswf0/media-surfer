@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TILTH INVESTIGATION SCRUBBER</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Courier New', monospace; background: #000; color: #4dd2ff; overflow: hidden; cursor: crosshair; user-select: none; }
+#interface { width: 100vw; height: 100vh; position: relative; background: radial-gradient(ellipse at center, #001a2e 0%, #000 100%); }
+.grid-overlay { position: fixed; width: 100%; height: 100%; background-image: repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(77,210,255,0.03) 50px), repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(77,210,255,0.03) 50px); pointer-events: none; z-index: 1; }
+#workspace { position: absolute; width: 100%; height: calc(100% - 140px); top: 0; left: 0; z-index: 10; transform-origin: center center; }
+.video-card { position: absolute; width: 280px; background: rgba(0,20,40,0.85); border: 2px solid rgba(77,210,255,0.4); border-radius: 8px; padding: 8px; cursor: move; transition: all 0.2s; box-shadow: 0 0 20px rgba(77,210,255,0.3); }
+.video-card:hover { border-color: rgba(77,210,255,0.8); box-shadow: 0 0 40px rgba(77,210,255,0.6); z-index: 100; }
+.video-card.selected { border-color: #ff6b35; box-shadow: 0 0 40px rgba(255,107,53,0.8); z-index: 101; }
+.video-card.flagged { border-color: #ff0055; }
+.video-card video { width: 100%; height: auto; border-radius: 4px; background: #000; max-height: 180px; }
+.video-info { padding: 8px 4px; font-size: 0.75rem; color: #8fdbff; }
+.video-title { font-weight: bold; color: #4dd2ff; margin-bottom: 4px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.video-controls { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.video-btn { background: rgba(77,210,255,0.2); border: 1px solid rgba(77,210,255,0.4); color: #4dd2ff; padding: 4px 8px; font-size: 0.7rem; cursor: pointer; border-radius: 3px; font-family: 'Courier New', monospace; transition: all 0.2s; }
+.video-btn:hover { background: rgba(77,210,255,0.4); box-shadow: 0 0 10px rgba(77,210,255,0.6); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tag { background: rgba(255,107,53,0.3); border: 1px solid rgba(255,107,53,0.6); color: #ff6b35; padding: 2px 6px; font-size: 0.65rem; border-radius: 3px; cursor: pointer; }
+#timeline { position: fixed; bottom: 0; left: 0; right: 0; height: 140px; background: rgba(0,20,40,0.95); border-top: 2px solid rgba(77,210,255,0.4); z-index: 200; padding: 15px; overflow-x: auto; overflow-y: hidden; }
+#timeline-track { position: relative; height: 80px; background: rgba(77,210,255,0.1); border: 1px solid rgba(77,210,255,0.3); border-radius: 4px; min-width: 2000px; }
+.timeline-item { position: absolute; height: 70px; min-width: 100px; background: rgba(77,210,255,0.2); border: 2px solid rgba(77,210,255,0.5); border-radius: 4px; top: 5px; cursor: move; padding: 4px; }
+.timeline-item video { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+#hud { position: fixed; top: 15px; left: 15px; z-index: 300; font-size: 0.8rem; color: #4dd2ff; background: rgba(0,20,40,0.8); padding: 12px; border: 1px solid rgba(77,210,255,0.3); border-radius: 5px; }
+#controls { position: fixed; top: 15px; right: 15px; z-index: 300; background: rgba(0,20,40,0.9); padding: 15px; border: 2px solid rgba(77,210,255,0.4); border-radius: 8px; min-width: 200px; }
+.control-title { font-size: 0.9rem; color: #4dd2ff; margin-bottom: 8px; text-transform: uppercase; }
+.control-btn { width: 100%; background: rgba(77,210,255,0.2); border: 1px solid rgba(77,210,255,0.4); color: #4dd2ff; padding: 8px; margin: 4px 0; font-size: 0.8rem; cursor: pointer; border-radius: 4px; font-family: 'Courier New', monospace; }
+.control-btn:hover { background: rgba(77,210,255,0.4); box-shadow: 0 0 15px rgba(77,210,255,0.6); }
+#status { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,20,40,0.95); border: 2px solid #4dd2ff; padding: 20px 40px; border-radius: 10px; font-size: 1.2rem; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+#status.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="interface">
+<div class="grid-overlay"></div>
+<div id="hud">
+<div>INVESTIGATION: <span style="color:#ff6b35;">TILTH</span></div>
+<div>MEDIA: <span id="media-count">0</span></div>
+<div>TIMELINE: <span id="timeline-count">0</span></div>
+<div>FLAGGED: <span id="flagged-count">0</span></div>
+</div>
+<div id="controls">
+<div class="control-title">VIEW</div>
+<button class="control-btn" onclick="resetView()">⊙ RESET</button>
+<button class="control-btn" onclick="arrangeGrid()">⊞ GRID</button>
+<button class="control-btn" onclick="arrangeCircle()">◯ CIRCLE</button>
+<div class="control-title" style="margin-top:15px;">PLAYBACK</div>
+<button class="control-btn" onclick="playAll()">▶ PLAY ALL</button>
+<button class="control-btn" onclick="pauseAll()">⏸ PAUSE ALL</button>
+<div class="control-title" style="margin-top:15px;">EXPORT</div>
+<button class="control-btn" onclick="exportData()">💾 EXPORT</button>
+</div>
+<div id="workspace"></div>
+<div id="timeline">
+<div style="font-size:0.8rem;margin-bottom:5px;">INVESTIGATION TIMELINE <span style="float:right;font-size:0.7rem;color:#8fdbff;">Drag videos here</span></div>
+<div id="timeline-track"></div>
+</div>
+<div id="status"></div>
+</div>
+<script>
+const FILES=['upscale (3).mp4','video_15c93e952db04b1e8f339d7722f50704.mp4','video_279f04f7b4774739b1ac99cdbdc55105.mp4','video_452d34f6190d4a5998c640735e1df40b.mp4','video_4e67be4d149e4287be062e12e582d434.mp4','video_6246ea1b7d1e4c9d8ab7ab645216213c.mp4','video_6bfb8e2c0df842a0b3a81da701f5ee37 (1).mp4','video_711b2eb8a2f542e2b12ba4561d24d1ca.mp4','video_7f59692091c8411f8fa4b5ab284bdfad.mp4','video_8520f4fb461f44bb80e1f0d2217e2953.mp4','video_8c8b57898dff49b4b64331f55ea6b6b0.mp4','video_93ff4e67ec3a44d08caa349828caf877.mp4','video_9672fc69b53c4627bd8cc58128d3a191.mp4','video_9a421d8cbbd14b83a1b3cabd94e6261f.mp4','video_a42b80dc8b2b41d88f54c82c90a1b5a7.mp4','video_ac1eefb6b5954819aa5d0d6d96233e0a.mp4','video_acba8548059b4516837801ba219abfd7.mp4','video_ada897fbe9cf45d9ade18ab086db75a5 (1).mp4','video_d243f01067c24210abcb1877c4b100ed.mp4','video_dfb12ea7913948c8bc7cf53000187cad.mp4','video_e0dfaac298164cb1a3b95f374252cecb (1).mp4','video_e79dc2c00d304bfeaa712920dd380a7a.mp4'];
+const PATH='TILTH INVESTIGATION/';
+let state={videos:[],dragging:null,offset:{x:0,y:0},timeline:[],flagged:new Set(),selected:null};
+document.addEventListener('DOMContentLoaded',()=>{loadMedia();updateHUD();});
+function loadMedia(){const ws=document.getElementById('workspace');FILES.forEach((f,i)=>{const v={id:'v'+i,file:f,path:PATH+f,tags:[],pos:{x:100+(i%5)*320,y:100+Math.floor(i/5)*250}};state.videos.push(v);const c=document.createElement('div');c.className='video-card';c.id=v.id;c.style.left=v.pos.x+'px';c.style.top=v.pos.y+'px';c.innerHTML=`<video preload="metadata" muted loop><source src="${v.path}" type="video/mp4"></video><div class="video-info"><div class="video-title">${f}</div><div class="video-controls"><button class="video-btn" onclick="togglePlay('${v.id}')">▶</button><button class="video-btn" onclick="addTimeline('${v.id}')">+TIMELINE</button><button class="video-btn" onclick="toggleFlag('${v.id}')">🚩</button><button class="video-btn" onclick="addTag('${v.id}')">TAG</button></div><div class="tags" id="tags-${v.id}"></div></div>`;c.onmousedown=c.ontouchstart=e=>{if(e.target.tagName==='BUTTON'||e.target.tagName==='VIDEO')return;e.preventDefault();state.dragging=v.id;const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY,r=c.getBoundingClientRect();state.offset={x:x-r.left,y:y-r.top};c.style.zIndex=200;};c.ondblclick=e=>{e.stopPropagation();toggleSelect(v.id);};ws.appendChild(c);});updateHUD();showStatus('LOADED '+FILES.length+' FILES',2000);}
+document.onmousemove=document.ontouchmove=e=>{if(!state.dragging)return;const c=document.getElementById(state.dragging);if(!c)return;const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;c.style.left=(x-state.offset.x)+'px';c.style.top=(y-state.offset.y)+'px';const v=state.videos.find(v=>v.id===state.dragging);if(v){v.pos={x:x-state.offset.x,y:y-state.offset.y};}};
+document.onmouseup=document.ontouchend=e=>{if(!state.dragging)return;const c=document.getElementById(state.dragging);if(c)c.style.zIndex='';const y=e.changedTouches?e.changedTouches[0].clientY:e.clientY;if(y>window.innerHeight-140)addTimeline(state.dragging);state.dragging=null;};
+function togglePlay(id){const c=document.getElementById(id);const v=c.querySelector('video'),b=c.querySelector('.video-btn');if(v.paused){v.play();b.textContent='⏸';}else{v.pause();b.textContent='▶';}}
+function playAll(){state.videos.forEach(v=>{const c=document.getElementById(v.id);if(c){const vid=c.querySelector('video');vid.play();c.querySelector('.video-btn').textContent='⏸';}});showStatus('PLAYING ALL',1000);}
+function pauseAll(){state.videos.forEach(v=>{const c=document.getElementById(v.id);if(c){const vid=c.querySelector('video');vid.pause();c.querySelector('.video-btn').textContent='▶';}});showStatus('PAUSED ALL',1000);}
+function toggleFlag(id){const c=document.getElementById(id),v=state.videos.find(v=>v.id===id);if(state.flagged.has(id)){state.flagged.delete(id);c.classList.remove('flagged');}else{state.flagged.add(id);c.classList.add('flagged');}updateHUD();}
+function toggleSelect(id){if(state.selected===id){document.getElementById(id).classList.remove('selected');state.selected=null;}else{if(state.selected)document.getElementById(state.selected).classList.remove('selected');document.getElementById(id).classList.add('selected');state.selected=id;}}
+function addTag(id){const t=prompt('Enter tag:');if(!t)return;const v=state.videos.find(v=>v.id===id);v.tags.push(t);const tag=document.createElement('span');tag.className='tag';tag.textContent=t;tag.onclick=()=>tag.remove();document.getElementById('tags-'+id).appendChild(tag);}
+function addTimeline(id){if(state.timeline.includes(id))return;state.timeline.push(id);const v=state.videos.find(v=>v.id===id),t=document.getElementById('timeline-track'),item=document.createElement('div');item.className='timeline-item';item.style.left=(state.timeline.length-1)*120+'px';item.innerHTML=`<video src="${v.path}" muted></video>`;item.onclick=()=>{item.remove();state.timeline=state.timeline.filter(i=>i!==id);updateHUD();};t.appendChild(item);updateHUD();showStatus('ADDED TO TIMELINE',1000);}
+function resetView(){state.videos.forEach((v,i)=>{const c=document.getElementById(v.id);v.pos={x:100+(i%5)*320,y:100+Math.floor(i/5)*250};c.style.left=v.pos.x+'px';c.style.top=v.pos.y+'px';});showStatus('VIEW RESET',1000);}
+function arrangeGrid(){state.videos.forEach((v,i)=>{const c=document.getElementById(v.id);v.pos={x:50+(i%6)*300,y:50+Math.floor(i/6)*230};c.style.left=v.pos.x+'px';c.style.top=v.pos.y+'px';});showStatus('GRID LAYOUT',1000);}
+function arrangeCircle(){const cx=window.innerWidth/2,cy=(window.innerHeight-140)/2,r=Math.min(cx,cy)-200;state.videos.forEach((v,i)=>{const a=(i/state.videos.length)*Math.PI*2,c=document.getElementById(v.id);v.pos={x:cx+Math.cos(a)*r-140,y:cy+Math.sin(a)*r-140};c.style.left=v.pos.x+'px';c.style.top=v.pos.y+'px';});showStatus('CIRCLE LAYOUT',1000);}
+function exportData(){const data={investigation:'TILTH',timestamp:new Date().toISOString(),videos:state.videos.map(v=>({file:v.file,tags:v.tags,flagged:state.flagged.has(v.id),position:v.pos})),timeline:state.timeline.map(id=>state.videos.find(v=>v.id===id).file)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tilth-investigation-'+Date.now()+'.json';a.click();showStatus('EXPORTED',2000);}
+function updateHUD(){document.getElementById('media-count').textContent=state.videos.length;document.getElementById('timeline-count').textContent=state.timeline.length;document.getElementById('flagged-count').textContent=state.flagged.size;}
+function showStatus(msg,dur=3000){const s=document.getElementById('status');s.textContent=msg;s.classList.add('show');setTimeout(()=>s.classList.remove('show'),dur);}
+document.addEventListener('keydown',e=>{if(e.key==='r')resetView();if(e.key==='g')arrangeGrid();if(e.key==='c')arrangeCircle();if(e.key==='p')playAll();if(e.key==='Escape'&&state.selected)toggleSelect(state.selected);});
+</script>
+</body>
+</html>

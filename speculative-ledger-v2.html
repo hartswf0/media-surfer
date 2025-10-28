@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SPECULATIVE LEDGER — Theoretical Framework</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Courier New',monospace;background:#000;color:#4dd2ff;overflow:hidden;touch-action:pan-y;}
+#presentation{position:fixed;width:100vw;height:100vh;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;}
+.slide{min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:60px 30px 40px 30px;scroll-snap-align:start;position:relative;background:linear-gradient(135deg,#000 0%,#001a2e 100%);}
+.slide:nth-child(even){background:linear-gradient(135deg,#001a2e 0%,#000 100%);}
+.slide.visited{border-left:5px solid rgba(0,255,136,0.4);}
+.slide-header{position:absolute;top:15px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 30px;}
+.slide-num{font-size:0.7rem;color:rgba(77,210,255,0.5);}
+.slide-section{font-size:0.7rem;color:rgba(255,107,53,0.7);text-transform:uppercase;letter-spacing:1px;}
+figure{max-width:750px;width:100%;margin:0 0 25px 0;transition:all 0.5s;cursor:pointer;}
+figure:hover{transform:scale(1.02);filter:brightness(1.15);}
+figure img{width:100%;border-radius:10px;box-shadow:0 0 35px rgba(77,210,255,0.35);}
+.slide.visited figure{border:3px solid rgba(0,255,136,0.25);padding:3px;border-radius:13px;}
+.content{max-width:850px;width:100%;overflow-y:auto;max-height:calc(100vh - 180px);}
+.text-block{background:rgba(0,20,40,0.8);border:2px solid rgba(77,210,255,0.25);border-radius:8px;padding:20px 25px;margin:15px 0;font-size:0.92rem;line-height:1.75;color:#8fdbff;}
+.text-block strong{color:#4dd2ff;font-weight:bold;}
+.text-block em{color:#ff6b35;font-style:normal;}
+.bracket{color:#00ff88;font-weight:bold;}
+.system-title{font-size:1.3rem;color:#ff6b35;margin:20px 0 15px 0;font-weight:bold;text-align:center;}
+.subsection{font-size:1rem;color:#4dd2ff;margin:15px 0 10px 0;font-weight:bold;}
+.formula-block{background:rgba(255,107,53,0.12);border-left:4px solid #ff6b35;padding:18px 22px;margin:15px 0;font-family:'Courier New',monospace;color:#fff;border-radius:6px;font-size:0.88rem;line-height:1.6;}
+.axiom-block{background:rgba(0,255,136,0.1);border-left:4px solid #00ff88;padding:15px 20px;margin:12px 0;color:#00ff88;font-size:0.88rem;line-height:1.6;}
+.list-item{margin:8px 0 8px 20px;line-height:1.7;}
+.progress{position:fixed;top:0;left:0;height:4px;background:#ff6b35;z-index:1000;transition:width 0.3s;box-shadow:0 0 10px #ff6b35;}
+#ledger-hud{position:fixed;top:15px;right:15px;background:rgba(0,20,40,0.95);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:12px 15px;z-index:1000;font-size:0.7rem;max-width:200px;}
+.ledger-line{margin:4px 0;display:flex;justify-content:space-between;}
+.ledger-label{color:#8fdbff;}
+.ledger-value{color:#4dd2ff;font-weight:bold;margin-left:10px;}
+.ledger-bar{height:6px;background:rgba(77,210,255,0.2);border-radius:3px;margin:8px 0;}
+.ledger-fill{height:100%;background:linear-gradient(90deg,#4dd2ff,#00ff88);transition:width 0.5s;box-shadow:0 0 8px rgba(77,210,255,0.6);}
+#adaptation-notice{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(255,107,53,0.95);border:2px solid #ff6b35;border-radius:8px;padding:15px 25px;z-index:1001;font-size:0.85rem;color:#fff;opacity:0;transition:opacity 0.3s;max-width:500px;text-align:center;box-shadow:0 0 30px rgba(255,107,53,0.8);}
+#adaptation-notice.show{opacity:1;}
+.nav-hint{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);font-size:0.8rem;color:rgba(77,210,255,0.5);animation:pulse 2s infinite;z-index:100;}
+@keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+@media(max-width:768px){
+.slide{padding:50px 20px 30px 20px;}
+.text-block{font-size:0.85rem;padding:16px 20px;}
+.formula-block{font-size:0.8rem;padding:15px 18px;}
+figure img{border-radius:8px;}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div id="ledger-hud">
+<div style="font-size:0.9rem;color:#4dd2ff;margin-bottom:8px;font-weight:bold;">◈ LEDGER</div>
+<div class="ledger-line"><span class="ledger-label">Slides:</span><span class="ledger-value"><span id="visited-count">0</span>/<span id="total-slides">45</span></span></div>
+<div class="ledger-line"><span class="ledger-label">Time:</span><span class="ledger-value" id="total-time">0s</span></div>
+<div class="ledger-line"><span class="ledger-label">Swipes:</span><span class="ledger-value" id="swipe-count">0</span></div>
+<div style="font-size:0.65rem;color:#8fdbff;margin-top:8px;">ENGAGEMENT</div>
+<div class="ledger-bar"><div class="ledger-fill" id="engagement-bar" style="width:0%;"></div></div>
+<div style="font-size:0.65rem;color:#00ff88;margin-top:5px;" id="ledger-status">OBSERVING...</div>
+</div>
+<div id="adaptation-notice"></div>
+<div class="nav-hint">↓ SWIPE TO NAVIGATE ↓</div>
+<div id="presentation">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide" data-slide="0">
+<div class="slide-header">
+<span class="slide-num">01/45</span>
+<span class="slide-section">INTRODUCTION</span>
+</div>
+<div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:80vh;">
+<div style="font-size:2.5rem;color:#4dd2ff;margin-bottom:20px;font-weight:bold;text-align:center;">SPECULATIVE LEDGER</div>
+<div style="font-size:1.2rem;color:#ff6b35;margin-bottom:30px;text-align:center;">Evolutionary Theory Applied to User Data Systems</div>
+<div class="text-block" style="max-width:650px;">
+This presentation explores how biological evolution theories—<em>Lamarck</em>, <em>Hamilton</em>, and <em>Dawkins</em>—can be applied as frameworks for understanding and designing user data systems. Through three speculative episodes, we examine how ledgers might evolve from passive records to active, goal-driven entities that shape human behavior across generations.
+</div>
+</div>
+</div>
+
+<!-- STEP 1: SETTING UP THEORISTS - LAMARCK -->
+<div class="slide" data-slide="1">
+<div class="slide-header">
+<span class="slide-num">02/45</span>
+<span class="slide-section">STEP 1: THEORIST {T_1}</span>
+</div>
+<figure><img src="speculative ledger/2400 Future Final/Screenshot_2023-11-27_at_10.36.58_AM.png"></figure>
+<div class="content">
+<div class="system-title">JEAN-BAPTISTE LAMARCK (1809)</div>
+<div class="text-block">
+This man is <strong>Jean Baptiste Pierre Antoine de Monet, Chevalier de Lamarck</strong>. In 1809—<em>50 years before Darwin</em>—he wrote what is widely recognized as the first comprehensive theory of evolution. His book <em>Philosophie Zoologique</em> introduced the notion of an <span class="bracket">[internal code within every living thing]</span> which, when <span class="bracket">[passed down through successive generations]</span>, defined <span class="bracket">[the physiological characteristics of a species]</span>.
+</div>
+</div>
+</div>
+
+<!-- LAMARCK: ADAPTIVE FORCE -->
+<div class="slide" data-slide="2">
+<div class="slide-header">
+<span class="slide-num">03/45</span>
+<span class="slide-section">LAMARCK: ADAPTIVE FORCE</span>
+</div>
+<figure><img src="speculative ledger/2400 Future Final/Screenshot_2023-11-27_at_10.49.01_AM.png"></figure>
+<div class="content">
+<div class="subsection">The Adaptive Force</div>
+<div class="text-block">
+At the <span class="bracket">[center of Lamarck's theory]</span> laid what he called <span class="bracket">[the adaptive force]</span>. He believed that <span class="bracket">[the experiences of an organism during its life]</span> modified this <span class="bracket">[internal code]</span> and <span class="bracket">[upon reproduction]</span> this <span class="bracket">[modified version was passed down to its young]</span>.
+</div>
+<div class="subsection">Core Values</div>
+<div class="axiom-block">
+The adaptive force as an axiom that drives physiological variation through generations due to experiences.
+</div>
+</div>
+</div>
+
+<!-- LAMARCK: SYSTEM ANALYSIS -->
+<div class="slide" data-slide="3">
+<div class="slide-header">
+<span class="slide-num">04/45</span>
+<span class="slide-section">LAMARCK: SYSTEM ELEMENTS</span>
+</div>
+<div class="content">
+<div class="system-title">Elements of the Lamarckian System</div>
+<div class="text-block">
+<div class="subsection">Network Elements:</div>
+<div class="list-item"><strong>Internal Code (C):</strong> The set of innate physiological characteristics of a species</div>
+<div class="list-item"><strong>Adaptive Force (F):</strong> The process that allows the internal code to be modified</div>
+<div class="list-item"><strong>Experiences (E):</strong> The inputs or environmental factors during life</div>
+<div class="list-item"><strong>Modified Code (C'):</strong> The output resulting from adaptive force acting on experiences</div>
+</div>
+<div class="formula-block">
+<strong>Adaptive Mechanism:</strong><br>
+AdaptiveCodeModification(C, E) => C'<br><br>
+<em>where:</em><br>
+C = Current Internal Code<br>
+E = Organism's Experiences<br>
+C' = Modified Internal Code
+</div>
+<div class="formula-block">
+<strong>Transmission Process:</strong><br>
+Reproduction(C') => Offspring(C')<br><br>
+The modified internal code is passed to offspring, who can further modify it through their own experiences.
+</div>
+</div>
+</div>
+
+<!-- LAMARCK: SYSTEM DYNAMICS -->
+<div class="slide" data-slide="4">
+<div class="slide-header">
+<span class="slide-num">05/45</span>
+<span class="slide-section">LAMARCK: SYSTEM DYNAMICS</span>
+</div>
+<div class="content">
+<div class="system-title">Lamarckian System Dynamics</div>
+<div class="subsection">Fundamental Axioms:</div>
+<div class="axiom-block">
+◈ Evolution is driven by an internal mechanism rather than external selection pressures<br><br>
+◈ Traits acquired during an organism's life can be passed on to the next generation
+</div>
+<div class="subsection">System Dynamics:</div>
+<div class="text-block">
+<strong>Feedback Loop:</strong> The modified internal code in offspring can further develop through its own life experiences, continuing the cycle of adaptive modifications in successive generations.
+</div>
+<div class="text-block">
+<strong>Systems:</strong> Open systems that interact and adapt to their environment.
+</div>
+<div class="text-block">
+<strong>Comparative Analysis:</strong> Lamarck's adaptive force is homomorphic to epigenetic influences on genetics from one generation to the next, albeit not biologically accurate by today's understanding.
+</div>
+</div>
+</div>
+
+<!-- Continue with all remaining 40 slides following the framework in PRESENTATION-FRAMEWORK.md -->
+<!-- This is a work in progress - building the complete 45-slide theoretical presentation -->
+
+</div><!-- End presentation -->
+
+<script>
+const totalSlides=45;
+document.getElementById('total-slides').textContent=totalSlides;
+
+let ledger={
+startTime:Date.now(),
+currentSlide:0,
+swipes:0,
+visitedSlides:new Set([0]),
+returns:0,
+adaptations:0
+};
+
+const pres=document.getElementById('presentation');
+let scrollTimeout;
+
+pres.addEventListener('scroll',()=>{
+clearTimeout(scrollTimeout);
+scrollTimeout=setTimeout(updateLedger,100);
+});
+
+function updateLedger(){
+const slides=document.querySelectorAll('.slide');
+const scrollPos=pres.scrollTop;
+const windowHeight=window.innerHeight;
+const currentIndex=Math.round(scrollPos/windowHeight);
+
+if(currentIndex!==ledger.currentSlide){
+ledger.swipes++;
+document.getElementById('swipe-count').textContent=ledger.swipes;
+if(ledger.visitedSlides.has(currentIndex)){ledger.returns++;}
+ledger.currentSlide=currentIndex;
+ledger.visitedSlides.add(currentIndex);
+}
+
+slides.forEach((slide,i)=>{
+if(ledger.visitedSlides.has(i)){slide.classList.add('visited');}
+});
+
+document.getElementById('visited-count').textContent=ledger.visitedSlides.size;
+const elapsed=Math.floor((Date.now()-ledger.startTime)/1000);
+document.getElementById('total-time').textContent=elapsed+'s';
+
+const progress=(currentIndex/(totalSlides-1))*100;
+document.getElementById('progress').style.width=progress+'%';
+
+const engagement=Math.min(100,
+(ledger.visitedSlides.size*2.2)+
+(ledger.swipes*1.5)+
+(Math.min(elapsed,180)*0.4)+
+(ledger.returns*3)
+);
+document.getElementById('engagement-bar').style.width=engagement+'%';
+
+if(engagement>30&&ledger.adaptations===0){
+adapt('Ledger tracking theoretical framework comprehension...');
+ledger.adaptations++;
+}
+
+if(engagement>60&&ledger.adaptations===1){
+adapt('Behavioral sequence detected. System analysis progressing...');
+ledger.adaptations++;
+}
+
+if(engagement>90&&ledger.adaptations===2){
+adapt('Complete theoretical framework examined. Ledger goal achieved.');
+ledger.adaptations++;
+document.getElementById('ledger-status').textContent='GOAL ACHIEVED';
+document.getElementById('ledger-status').style.color='#00ff88';
+}
+}
+
+function adapt(message){
+const notice=document.getElementById('adaptation-notice');
+notice.textContent='◈ '+message;
+notice.classList.add('show');
+setTimeout(()=>notice.classList.remove('show'),3500);
+}
+
+updateLedger();
+setInterval(updateLedger,1000);
+
+let touchStart=0;
+pres.addEventListener('touchstart',e=>{touchStart=e.touches[0].clientY;});
+pres.addEventListener('touchend',e=>{
+const touchEnd=e.changedTouches[0].clientY;
+if(Math.abs(touchEnd-touchStart)>50){ledger.swipes++;}
+});
+</script>
+</body>
+</html>

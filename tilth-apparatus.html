@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TILTH SPATIAL APPARATUS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Courier New',monospace;background:#000;color:#4dd2ff;overflow:hidden;perspective:1200px;perspective-origin:50% 50%;}
+#arena{position:fixed;width:100vw;height:100vh;transform-style:preserve-3d;}
+.grid{position:absolute;width:200%;height:200%;top:-50%;left:-50%;background-image:repeating-linear-gradient(0deg,transparent,transparent 100px,rgba(77,210,255,0.1) 100px),repeating-linear-gradient(90deg,transparent,transparent 100px,rgba(77,210,255,0.1) 100px);transform:rotateX(60deg) translateZ(-500px);pointer-events:none;opacity:0.3;}
+.obj{position:absolute;width:320px;background:rgba(0,20,40,0.9);border:2px solid rgba(77,210,255,0.6);border-radius:10px;padding:10px;transform-style:preserve-3d;cursor:grab;box-shadow:0 0 30px rgba(77,210,255,0.4),0 20px 40px rgba(0,0,0,0.6);}
+.obj:active{cursor:grabbing;}
+.obj.focus{border-color:#ff6b35;box-shadow:0 0 50px rgba(255,107,53,0.8);}
+.obj video{width:100%;height:auto;max-height:180px;border-radius:6px;background:#000;pointer-events:none;}
+.hdr{font-size:0.7rem;color:#8fdbff;margin-bottom:8px;display:flex;justify-content:space-between;}
+.depth{font-size:0.65rem;color:#4dd2ff;background:rgba(77,210,255,0.2);padding:2px 6px;border-radius:3px;}
+.scrub{height:6px;background:rgba(77,210,255,0.2);border-radius:3px;margin:8px 0 4px;position:relative;cursor:ew-resize;}
+.scrub-head{position:absolute;width:3px;height:100%;background:#ff6b35;left:0;box-shadow:0 0 10px rgba(255,107,53,0.8);}
+#hud{position:fixed;top:20px;left:20px;background:rgba(0,20,40,0.9);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:15px;z-index:3000;font-size:0.8rem;}
+.mode-panel{position:fixed;top:20px;right:20px;background:rgba(0,20,40,0.9);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:15px;z-index:3000;font-size:0.75rem;}
+.mode{background:rgba(77,210,255,0.2);border:1px solid rgba(77,210,255,0.4);padding:8px;margin:5px 0;border-radius:4px;}
+.mode.active{background:rgba(255,107,53,0.3);border-color:#ff6b35;box-shadow:0 0 15px rgba(255,107,53,0.6);}
+#depth-viz{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:600px;height:100px;background:rgba(0,20,40,0.9);border:2px solid rgba(77,210,255,0.4);border-radius:8px;padding:15px;z-index:3000;}
+.depth-scale{position:relative;height:40px;background:linear-gradient(90deg,rgba(77,210,255,0.1) 0%,rgba(77,210,255,0.3) 50%,rgba(77,210,255,0.1) 100%);border-radius:4px;margin-top:10px;}
+.marker{position:absolute;width:8px;height:100%;background:#4dd2ff;border-radius:2px;top:0;box-shadow:0 0 10px rgba(77,210,255,0.8);}
+.marker.focus{background:#ff6b35;box-shadow:0 0 15px rgba(255,107,53,1);height:120%;top:-10%;}
+.cursor{position:fixed;width:40px;height:40px;border:3px solid #4dd2ff;border-radius:50%;pointer-events:none;z-index:2000;box-shadow:0 0 20px rgba(77,210,255,0.8),inset 0 0 20px rgba(77,210,255,0.4);}
+.cursor.push{transform:scale(1.5);border-color:#ff6b35;box-shadow:0 0 30px rgba(255,107,53,1);}
+.cursor.pull{transform:scale(0.7);border-color:#00ff88;}
+</style>
+</head>
+<body>
+<div id="arena"><div class="grid"></div></div>
+<div class="cursor" id="cursor"></div>
+<div id="hud">
+<div style="font-size:1rem;color:#4dd2ff;margin-bottom:10px;">TILTH APPARATUS</div>
+<div>OBJECTS: <span id="cnt">0</span></div>
+<div>FOCUSED: <span id="fid">NONE</span></div>
+<div>Z-DEPTH: <span id="zd">0</span></div>
+<div>MODE: <span id="md">SPATIAL</span></div>
+</div>
+<div class="mode-panel">
+<div style="font-size:0.9rem;color:#4dd2ff;margin-bottom:10px;">GESTURES</div>
+<div class="mode" data-m="spatial">SPATIAL (DRAG)</div>
+<div class="mode" data-m="depth">Z-DEPTH (SHIFT+DRAG)</div>
+<div class="mode" data-m="temporal">TEMPORAL (CTRL+DRAG)</div>
+<div class="mode" data-m="scale">SCALE (ALT+DRAG)</div>
+<div class="mode" data-m="rotate">ROTATE (R+DRAG)</div>
+<div style="margin-top:10px;font-size:0.7rem;color:#8fdbff;">SPACE: Push Back | F: Pull Forward</div>
+</div>
+<div id="depth-viz">
+<div style="font-size:0.7rem;color:#8fdbff;margin-bottom:5px;display:flex;justify-content:space-between;"><span>← NEAR</span><span>FAR →</span></div>
+<div class="depth-scale" id="scale"></div>
+</div>
+<script>
+const F=['upscale (3).mp4','video_15c93e952db04b1e8f339d7722f50704.mp4','video_279f04f7b4774739b1ac99cdbdc55105.mp4','video_452d34f6190d4a5998c640735e1df40b.mp4','video_4e67be4d149e4287be062e12e582d434.mp4','video_6246ea1b7d1e4c9d8ab7ab645216213c.mp4','video_6bfb8e2c0df842a0b3a81da701f5ee37 (1).mp4','video_711b2eb8a2f542e2b12ba4561d24d1ca.mp4','video_7f59692091c8411f8fa4b5ab284bdfad.mp4','video_8520f4fb461f44bb80e1f0d2217e2953.mp4','video_8c8b57898dff49b4b64331f55ea6b6b0.mp4','video_93ff4e67ec3a44d08caa349828caf877.mp4','video_9672fc69b53c4627bd8cc58128d3a191.mp4','video_9a421d8cbbd14b83a1b3cabd94e6261f.mp4','video_a42b80dc8b2b41d88f54c82c90a1b5a7.mp4','video_ac1eefb6b5954819aa5d0d6d96233e0a.mp4','video_acba8548059b4516837801ba219abfd7.mp4','video_ada897fbe9cf45d9ade18ab086db75a5 (1).mp4','video_d243f01067c24210abcb1877c4b100ed.mp4','video_dfb12ea7913948c8bc7cf53000187cad.mp4','video_e0dfaac298164cb1a3b95f374252cecb (1).mp4','video_e79dc2c00d304bfeaa712920dd380a7a.mp4'];
+const P='TILTH INVESTIGATION/';
+let s={objs:[],focus:null,drag:null,start:{x:0,y:0},mode:'spatial',k:{shift:0,ctrl:0,alt:0,r:0}};
+function init(){const a=document.getElementById('arena');F.forEach((f,i)=>{const o={id:'o'+i,file:f,path:P+f,x:Math.random()*window.innerWidth-160,y:Math.random()*(window.innerHeight-300)+50,z:-Math.random()*800-200,scale:1,rot:0};s.objs.push(o);create(o,a);});upd();}
+function create(o,c){const e=document.createElement('div');e.className='obj';e.id=o.id;e.innerHTML=`<div class="hdr"><span>${o.file.substring(0,20)}...</span><span class="depth">Z:${Math.round(o.z)}</span></div><video src="${o.path}" muted loop preload="metadata"></video><div class="scrub"><div class="scrub-head"></div></div>`;e.onmousedown=e.ontouchstart=ev=>{ev.preventDefault();s.drag=o.id;s.focus=o.id;const x=ev.touches?ev.touches[0].clientX:ev.clientX,y=ev.touches?ev.touches[0].clientY:ev.clientY;s.start={x:x-o.x,y:y-o.y};updMode();upd();};c.appendChild(e);trans(o);mkMarker(o);}
+function trans(o){const e=document.getElementById(o.id);if(!e)return;const ds=1+(o.z+2000)/2000*0.5,ts=o.scale*ds;e.style.transform=`translate3d(${o.x}px,${o.y}px,${o.z}px) scale(${ts}) rotateY(${o.rot}deg)`;e.querySelector('.depth').textContent=`Z:${Math.round(o.z)}`;e.classList.toggle('focus',s.focus===o.id);e.style.zIndex=Math.round(1000+(o.z+2000));}
+function mkMarker(o){const sc=document.getElementById('scale'),m=document.createElement('div');m.className='marker';m.id='m'+o.id;sc.appendChild(m);updMarker(o);}
+function updMarker(o){const m=document.getElementById('m'+o.id);if(!m)return;m.style.left=Math.min(100,Math.max(0,(o.z+2000)/2000*100))+'%';m.classList.toggle('focus',s.focus===o.id);}
+document.addEventListener('keydown',e=>{if(e.key==='Shift')s.k.shift=1;if(e.key==='Control')s.k.ctrl=1;if(e.key==='Alt')s.k.alt=1;if(e.key==='r'||e.key==='R')s.k.r=1;if(e.key===' '){e.preventDefault();s.objs.forEach(o=>{o.z=Math.max(-2000,o.z-300);trans(o);updMarker(o);});}if(e.key==='f'||e.key==='F'){e.preventDefault();const o=s.objs.find(o=>o.id===s.focus);if(o){o.z=Math.min(0,o.z+300);trans(o);updMarker(o);}}updMode();});
+document.addEventListener('keyup',e=>{if(e.key==='Shift')s.k.shift=0;if(e.key==='Control')s.k.ctrl=0;if(e.key==='Alt')s.k.alt=0;if(e.key==='r'||e.key==='R')s.k.r=0;updMode();});
+document.addEventListener('mousemove',e=>{const cu=document.getElementById('cursor');cu.style.left=e.clientX-20+'px';cu.style.top=e.clientY-20+'px';if(!s.drag)return;const o=s.objs.find(o=>o.id===s.drag);if(!o)return;const x=e.clientX,y=e.clientY;if(s.mode==='spatial'){o.x=x-s.start.x;o.y=y-s.start.y;}else if(s.mode==='depth'){const dy=y-s.start.y;o.z=Math.max(-2000,Math.min(0,o.z-dy*2));s.start.y=y;}else if(s.mode==='temporal'){const dx=x-s.start.x,el=document.getElementById(o.id),v=el.querySelector('video');if(v.duration){v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+dx/window.innerWidth*v.duration));el.querySelector('.scrub-head').style.left=(v.currentTime/v.duration*100)+'%';}s.start.x=x;}else if(s.mode==='scale'){const dy=y-s.start.y;o.scale=Math.max(0.5,Math.min(3,o.scale-dy*0.01));s.start.y=y;}else if(s.mode==='rotate'){const dx=x-s.start.x;o.rot+=dx*0.5;s.start.x=x;}trans(o);updMarker(o);upd();});
+document.addEventListener('mouseup',()=>s.drag=null);
+function updMode(){if(s.k.shift)s.mode='depth';else if(s.k.ctrl)s.mode='temporal';else if(s.k.alt)s.mode='scale';else if(s.k.r)s.mode='rotate';else s.mode='spatial';document.querySelectorAll('.mode').forEach(e=>e.classList.toggle('active',e.dataset.m===s.mode));const cu=document.getElementById('cursor');cu.className='cursor';if(s.mode==='depth')cu.classList.add('push');if(s.mode==='temporal')cu.classList.add('pull');upd();}
+function upd(){document.getElementById('cnt').textContent=s.objs.length;document.getElementById('fid').textContent=s.focus?s.focus:'NONE';const o=s.objs.find(o=>o.id===s.focus);document.getElementById('zd').textContent=o?Math.round(o.z):0;document.getElementById('md').textContent=s.mode.toUpperCase();}
+init();
+</script>
+</body>
+</html>
